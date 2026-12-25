@@ -36,6 +36,19 @@
   .seedbar button.qbtn{background:#f0e6d2;}
   .qbanner{font-size:14px;color:var(--accent);background:#f3ead6;border:1px solid var(--border);border-radius:8px;padding:9px 12px;margin:0 0 10px;line-height:1.6;}
   .qbanner b{color:var(--accent);}
+  /* ===== 起卦引导 ===== */
+  .guide-panel{background:#fff8e8;border:2px solid var(--hl);border-radius:10px;padding:12px 14px;margin:0 0 10px;font-size:13.5px;line-height:1.75;}
+  .guide-panel .guide-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+  .guide-panel .guide-head b{font-size:14px;color:var(--accent);}
+  .guide-panel .guide-close{font-size:11px;color:var(--muted);margin-left:auto;display:flex;align-items:center;gap:3px;}
+  .guide-panel .guide-close input{width:auto;}
+  .guide-panel .guide-head button{font-family:inherit;font-size:13px;padding:2px 7px;cursor:pointer;background:var(--card);border:1px solid var(--border);border-radius:4px;min-height:32px;}
+  .guide-panel .guide-step{margin:3px 0;}
+  .guide-panel .guide-no{display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;background:var(--accent);color:#fff;border-radius:50%;font-size:11px;margin-right:5px;}
+  .time-note{width:100%;font-size:11.5px;color:var(--muted);margin-top:3px;}
+  .seed-fix{font-size:12.5px;color:var(--muted);display:inline-flex;align-items:center;gap:3px;}
+  .seed-fix input{width:auto;}
+  .seed-note{font-size:11.5px;color:var(--muted);}
   main{max-width:1040px;margin:0 auto 30px;padding:0 12px;}
   .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;margin:6px 0 12px;}
   .controls button{font-family:inherit;font-size:15px;padding:12px 14px;cursor:pointer;background:var(--accent);color:#fff;border:none;border-radius:10px;min-height:var(--tap);flex:1 1 90px;}
@@ -198,6 +211,18 @@
 
 <!-- ==================== 页签1 · 易占 ==================== -->
 <div id="tab-yizhan" class="tab-content active">
+<div id="guidePanel" class="guide-panel">
+  <div class="guide-head">
+    <b>三步起卦</b>
+    <label class="guide-close"><input type="checkbox" id="guideDontShow"> 不再显示</label>
+    <button onclick="closeGuide()" title="关闭">✕</button>
+  </div>
+  <div class="guide-steps">
+    <div class="guide-step"><span class="guide-no">①</span> 选起卦方式：<b>时间/报数</b>=梅花易数·确定性；<b>seed</b>=大衍·随机</div>
+    <div class="guide-step"><span class="guide-no">②</span> 输入<b>问题</b>（如 本月财运 / 工作调动 / 出行平安 / 考试成绩）</div>
+    <div class="guide-step"><span class="guide-no">③</span> 点「<b>起卦</b>」看机器用易经算这件事</div>
+  </div>
+</div>
 <div class="seedbar">
   <label>起卦方式</label>
   <select id="castMode" onchange="onCastMode()">
@@ -214,13 +239,17 @@
     <select id="tzHour"></select>
     <button onclick="useNow()" title="用当前时间填年/月/日/时">用当前时间</button>
   </span>
+  <div id="timeNote" class="time-note" style="display:none">时间起卦：年支数+月+日 ÷8 取上卦，+时支 ÷8 取下卦，总和 ÷6 取动爻（梅花易数公式）</div>
   <span id="numInputs" style="display:none">
     <label>上卦数</label><input id="numUp" type="number" value="13" min="0" max="999" inputmode="numeric">
     <label>下卦数</label><input id="numLow" type="number" value="27" min="0" max="999" inputmode="numeric">
   </span>
   <span id="seedInputs" style="display:none">
-    <label>占问种子</label>
-    <input id="seed" type="number" value="20261299" min="0" max="999999999" inputmode="numeric">
+    <label>随机源</label>
+    <input id="seed" type="text" readonly value="——" style="width:120px;background:#f0ead6;">
+    <button onclick="regenerateSeed()" title="重新随机（像再扔一次竹签）">换一卦</button>
+    <label class="seed-fix"><input type="checkbox" id="fixSeed"> 固定 seed</label>
+    <span class="seed-note">随机源自动生成 = 蓍草随机</span>
   </span>
   <label>占问问题</label>
   <input id="question" class="qinput" type="text" value="本月财运" placeholder="如 本月财运 / 工作调动 / 出行平安 / 考试成绩" autocomplete="off">
@@ -261,10 +290,16 @@
 <div id="tab-meihua" class="tab-content">
 <div class="meihua-controls">
   <label>起卦方式</label>
-  <select id="mhMode">
+  <select id="mhMode" onchange="showMhTimeInputs()">
     <option value="number">数字起卦（两组数字）</option>
     <option value="time">时间起卦（年+月+日 / 时）</option>
   </select>
+  <span id="mhTimeInputs" style="display:none">
+    <label>年</label><input id="mhYear" type="number" value="2026" min="1900" max="2100" inputmode="numeric">
+    <label>月</label><input id="mhMonth" type="number" value="1" min="1" max="12" inputmode="numeric">
+    <label>日</label><input id="mhDay" type="number" value="1" min="1" max="31" inputmode="numeric">
+    <button onclick="mhUseNow()">用当前时间</button>
+  </span>
   <label id="mhNum1Label">上卦数</label>
   <input id="mhNum1" type="number" value="8" min="0" max="999" inputmode="numeric">
   <label id="mhNum2Label">下卦数</label>
@@ -312,7 +347,7 @@
     <ul>
       <li><b>时间起卦</b>（默认）：用「当前时间」——年支数 + 月 + 日 取上卦，再加时支取下卦，总和 ÷6 取动爻（梅花易数公式）。<b>不同时间 → 不同卦</b>。</li>
       <li><b>报数起卦</b>：输入两个数字（或问题文本 hash 成数）——上数 ÷8 上卦、下数 ÷8 下卦、总和 ÷6 动爻。<b>不同数字 → 不同卦</b>。</li>
-      <li><b>大衍 seed</b>（真随机源）：seed 随机或手输，喂大衍筮法——相当于蓍草。</li>
+      <li><b>大衍 seed</b>（真随机源）：点「起卦」自动生成随机 seed（像扔 49 根竹签），喂大衍筮法。可勾「固定 seed」复现。</li>
     </ul>
     <p><b>问题参与 seed</b>：问题文本 hash 进 seed——「同问题同时间」可复现，「不同问题」也不同。</p>
   </div>
@@ -606,6 +641,8 @@
     document.getElementById("timeInputs").style.display=(m==="time")?"":"none";
     document.getElementById("numInputs").style.display=(m==="number")?"":"none";
     document.getElementById("seedInputs").style.display=(m==="seed")?"":"none";
+    var tn=document.getElementById("timeNote");
+    if(tn) tn.style.display=(m==="time")?"":"none";
   }
   function onCastMode(){ setMode(document.getElementById("castMode").value); go(); }
   function useNow(){
@@ -915,13 +952,22 @@
   }
 
   var RESULT=null, STEPS=[], QUESTION="占问", curStep=0, autoTimer=null;
+  var _seedJustSet=false;
   function go(){
     var mode=document.getElementById("castMode").value;
     var question=(document.getElementById("question").value||"").trim()||"占问";
     var r;
     if(mode==="time"){ var t=readTimeInputs(); r=castByTime(t.yearDz,t.month,t.day,t.hourDz,question); }
     else if(mode==="number"){ var n=readNumInputs(); r=castByNumber(n.up,n.low,question); }
-    else { var seed=(document.getElementById("seed").value|0)+strHash(question); r=computeFull(seed); }
+    else {
+      var fixSeed=document.getElementById("fixSeed");
+      if((!fixSeed || !fixSeed.checked) && !_seedJustSet){
+        document.getElementById("seed").value=String(Math.floor(Math.random()*100000000));
+      }
+      _seedJustSet=false;
+      var seed=(document.getElementById("seed").value|0)+strHash(question);
+      r=computeFull(seed);
+    }
     QUESTION=question; RESULT=r;
     STEPS = (mode==="seed") ? buildSteps(r, question) : buildStepsMeihua(r, question);
     curStep=0;
@@ -939,8 +985,40 @@
     document.getElementById("autoBtn").textContent="⏸ 暂停";
   }
   function stopAuto(){ if(autoTimer){clearInterval(autoTimer);autoTimer=null;} document.getElementById("autoBtn").textContent="▶ 自动播放"; }
-  function quick(s){ setMode("seed"); document.getElementById("seed").value=s; go(); }
-  function quickQuestion(q, s){ setMode("seed"); document.getElementById("question").value=q; document.getElementById("seed").value=s; go(); }
+  function quick(s){ setMode("seed"); document.getElementById("seed").value=s; _seedJustSet=true; go(); }
+  function quickQuestion(q, s){ setMode("seed"); document.getElementById("question").value=q; document.getElementById("seed").value=s; _seedJustSet=true; go(); }
+  function regenerateSeed(){
+    document.getElementById("seed").value=String(Math.floor(Math.random()*100000000));
+    _seedJustSet=true; go();
+  }
+  function closeGuide(){
+    var ds=document.getElementById("guideDontShow");
+    if(ds && ds.checked){ try{ localStorage.setItem("yizhan_guide_hidden","1"); }catch(e){} }
+    var p=document.getElementById("guidePanel"); if(p) p.style.display="none";
+  }
+  function initGuide(){
+    var p=document.getElementById("guidePanel"); if(!p) return;
+    var hidden=false; try{ hidden=localStorage.getItem("yizhan_guide_hidden")==="1"; }catch(e){}
+    if(hidden) p.style.display="none";
+  }
+  function showMhTimeInputs(){
+    var mode=document.getElementById("mhMode").value;
+    var ti=document.getElementById("mhTimeInputs");
+    if(ti) ti.style.display=(mode==="time")?"":"none";
+    var l1=document.getElementById("mhNum1Label"), i1=document.getElementById("mhNum1");
+    var l2=document.getElementById("mhNum2Label"), i2=document.getElementById("mhNum2");
+    if(l1) l1.style.display=(mode==="number")?"":"none";
+    if(i1) i1.style.display=(mode==="number")?"":"none";
+    if(l2) l2.style.display=(mode==="number")?"":"none";
+    if(i2) i2.style.display=(mode==="number")?"":"none";
+  }
+  function mhUseNow(){
+    var now=new Date();
+    document.getElementById("mhYear").value=now.getFullYear();
+    document.getElementById("mhMonth").value=now.getMonth()+1;
+    document.getElementById("mhDay").value=now.getDate();
+    goMeihua();
+  }
 
   var HISTORY=[];
   function addHistory(seed, question, r){
@@ -970,6 +1048,7 @@
     var it=HISTORY[idx];
     document.getElementById("seed").value=it.seed;
     document.getElementById("question").value=it.question;
+    _seedJustSet=true;
     showTab("yizhan");
     go();
   }
@@ -1008,6 +1087,22 @@
     if(typeof console!=="undefined") console.log("[YY5 meihua selfcheck] "+ok+"/"+total+" diffInput="+diffInput+" repro="+repro+" diffQ="+diffQ);
     return allOk;
   }
+  function selfcheckSeed(){
+    var results=[];
+    for(var i=0;i<5;i++){ var seed=Math.floor(Math.random()*100000000); results.push(computeFull(seed).ben); }
+    var distinct={}; results.forEach(function(b){ distinct[b]=1; });
+    var hasVariation = Object.keys(distinct).length>=3;
+    var seed=12345678, r1=computeFull(seed), r2=computeFull(seed);
+    var repro = (r1.ben===r2.ben && r1.zhi===r2.zhi && r1.dong.join(",")===r2.dong.join(","));
+    var allOk = hasVariation && repro;
+    var el=document.getElementById("selfcheck");
+    if(el){
+      el.className="selfcheck "+(allOk?"ok":"bad");
+      el.innerHTML += "<br>seed 自检（自动随机→不同次→不同卦：" + (hasVariation?"✓":"✗") + "；固定 seed 可复现：" + (repro?"✓":"✗") + "）";
+    }
+    if(typeof console!=="undefined") console.log("[YY6 seed selfcheck] variation="+hasVariation+" repro="+repro);
+    return allOk;
+  }
 
   function selfcheck(){
     var ok=0, total=0, lines=[];
@@ -1036,15 +1131,17 @@
     return ok===total;
   }
 
-  function meihuaCast(mode, n1, n2, question){
+  function meihuaCast(mode, n1, n2, question, timeInputs){
     var upper, lower, dongPos;
     if(mode==="number"){
       upper = n1%8; if(upper===0) upper=8;
       lower = n2%8; if(lower===0) lower=8;
       dongPos = (n1+n2)%6; if(dongPos===0) dongPos=6; dongPos=dongPos-1;
-    } else {
-      var now=new Date();
-      var y=now.getFullYear(), m=now.getMonth()+1, d=now.getDate();
+    } else { // time
+      var t = timeInputs || {};
+      var y = parseInt(t.year,10) || new Date().getFullYear();
+      var m = parseInt(t.month,10) || (new Date().getMonth()+1);
+      var d = parseInt(t.day,10) || new Date().getDate();
       upper=(y+m+d)%8; if(upper===0)upper=8;
       lower=(m+d)%8; if(lower===0)lower=8;
       dongPos=((y+m+d)%6); if(dongPos===0)dongPos=6; dongPos=dongPos-1;
@@ -1068,12 +1165,17 @@
     var n1=parseInt(document.getElementById("mhNum1").value,10)||0;
     var n2=parseInt(document.getElementById("mhNum2").value,10)||0;
     var question=(document.getElementById("mhQuestion").value||"").trim()||"占问";
-    var r=meihuaCast(mode,n1,n2,question);
+    var timeInputs = (mode==="time") ? {
+      year: document.getElementById("mhYear").value,
+      month: document.getElementById("mhMonth").value,
+      day: document.getElementById("mhDay").value
+    } : null;
+    var r=meihuaCast(mode,n1,n2,question,timeInputs);
     document.getElementById("mhBanner").innerHTML="问：<b>"+question+"</b> —— 梅花易数（"+(mode==="number"?"数字起卦":"时间起卦")+"）";
     var upN = n1%8===0?8:n1%8, lowN = n2%8===0?8:n2%8, dongN = (n1+n2)%6===0?6:(n1+n2)%6;
     var castTxt = (mode==="number")
       ? "数字起卦：上卦数 "+n1+" ￷8 → "+upN+"（先天八卦数），下卦数 "+n2+" ￷8 → "+lowN+"，动爻 ( "+n1+"+"+n2+" ) ÷6 → 第"+dongN+"爻。"
-      : "时间起卦：年+月+日 取上卦，月+日 取下卦，(年+月+日)÷6 取动爻。";
+      : "时间起卦：年 "+timeInputs.year+" + 月 "+timeInputs.month+" + 日 "+timeInputs.day+" 取上卦，月+日 取下卦，(年+月+日)÷6 取动爻。";
     document.getElementById("mhCast").innerHTML=castTxt;
     var t=tiyong(r);
     var html='<div class="meihua-tw">'+
@@ -1094,10 +1196,11 @@
     document.getElementById("mhResult").innerHTML=html;
     addHistory(r.seed, question, r);
   }
-  function mhExamples(mode){
-    if(mode==="number"){ document.getElementById("mhMode").value="number"; document.getElementById("mhNum1").value=8; document.getElementById("mhNum2").value=3; }
-    else { document.getElementById("mhMode").value="time"; }
-    goMeihua();
+  function mhExample(mode){
+    document.getElementById("mhMode").value=mode;
+    showMhTimeInputs();
+    if(mode==="number"){ document.getElementById("mhNum1").value=8; document.getElementById("mhNum2").value=3; goMeihua(); }
+    else { mhUseNow(); }
   }
   function mhSelfcheck(){
     var r=meihuaCast("number",8,3,"测试");
@@ -1269,9 +1372,15 @@
     document.getElementById("mhNum1").addEventListener("keydown",function(e){ if(e.key==="Enter") goMeihua(); });
     document.getElementById("mhNum2").addEventListener("keydown",function(e){ if(e.key==="Enter") goMeihua(); });
     document.getElementById("mhQuestion").addEventListener("keydown",function(e){ if(e.key==="Enter") goMeihua(); });
+    document.getElementById("mhYear").addEventListener("keydown",function(e){ if(e.key==="Enter") goMeihua(); });
+    document.getElementById("mhMonth").addEventListener("keydown",function(e){ if(e.key==="Enter") goMeihua(); });
+    document.getElementById("mhDay").addEventListener("keydown",function(e){ if(e.key==="Enter") goMeihua(); });
+    initGuide();
+    showMhTimeInputs();
     useNow();
     selfcheck();
     selfcheckMeihua();
+    selfcheckSeed();
     renderHistory();
   }
   if(typeof window!=="undefined"){ window.__YY4={compute:computeFull,buildSteps:buildSteps,buildStepsMeihua:buildStepsMeihua,verdictForQuestion:verdictForQuestion,GOLDEN:GOLDEN,runYil:runYil,meihuaCast:meihuaCast,castByTime:castByTime,castByNumber:castByNumber,strHash:strHash,tiyong:tiyong}; }
