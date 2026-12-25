@@ -199,8 +199,29 @@
 <!-- ==================== 页签1 · 易占 ==================== -->
 <div id="tab-yizhan" class="tab-content active">
 <div class="seedbar">
-  <label>占问种子</label>
-  <input id="seed" type="number" value="20261299" min="0" max="999999999" inputmode="numeric">
+  <label>起卦方式</label>
+  <select id="castMode" onchange="onCastMode()">
+    <option value="time">时间起卦（年月日时）</option>
+    <option value="number">报数起卦（两个数字）</option>
+    <option value="seed">随机 seed（大衍）</option>
+  </select>
+  <span id="timeInputs">
+    <label>年支</label>
+    <select id="tzYear"></select>
+    <label>月</label><input id="tzMonth" type="number" value="1" min="1" max="12" inputmode="numeric">
+    <label>日</label><input id="tzDay" type="number" value="1" min="1" max="31" inputmode="numeric">
+    <label>时支</label>
+    <select id="tzHour"></select>
+    <button onclick="useNow()" title="用当前时间填年/月/日/时">用当前时间</button>
+  </span>
+  <span id="numInputs" style="display:none">
+    <label>上卦数</label><input id="numUp" type="number" value="13" min="0" max="999" inputmode="numeric">
+    <label>下卦数</label><input id="numLow" type="number" value="27" min="0" max="999" inputmode="numeric">
+  </span>
+  <span id="seedInputs" style="display:none">
+    <label>占问种子</label>
+    <input id="seed" type="number" value="20261299" min="0" max="999999999" inputmode="numeric">
+  </span>
   <label>占问问题</label>
   <input id="question" class="qinput" type="text" value="本月财运" placeholder="如 本月财运 / 工作调动 / 出行平安 / 考试成绩" autocomplete="off">
   <button onclick="go()">起卦</button>
@@ -208,11 +229,7 @@
   <button class="qbtn" onclick="quickQuestion('工作调动',20261217)">工作调动</button>
   <button class="qbtn" onclick="quickQuestion('出行平安',20261234)">出行平安</button>
   <button class="qbtn" onclick="quickQuestion('考试成绩',20261258)">考试成绩</button>
-  <button onclick="quick(20261299)">20261299</button>
-  <button onclick="quick(20261201)">20261201</button>
-  <button onclick="quick(20261217)">20261217</button>
-  <button onclick="quick(20261234)">20261234</button>
-  <button onclick="quick(20261258)">20261258</button>
+  <button onclick="exampleTime()">示例：子年正月初一子时</button>
 </div>
 <main>
   <div class="controls">
@@ -287,6 +304,17 @@
     <p>「占问种子」是这台机器起卦的<b>随机源</b>——它决定这卦怎么起、每一爻怎么变。</p>
     <p>它<b>不是问题</b>。你要问的事情，在旁边的「占问问题」框里输入。</p>
     <p>简单说：seed 是「摇卦」的随机起点，问题才是「你问的事」。同一个 seed 永远起出同一卦；换 seed 就换卦。</p>
+    <p class="note">（seed 模式下 seed 是随机源；时间/报数模式下 seed 由起卦输入 + 问题 hash 推出，见下方「起卦方式」。）</p>
+  </div>
+  <div class="explain-block">
+    <h3>起卦方式（易经起卦需要输入——时间 / 报数 / 随机 seed）</h3>
+    <p>易经起卦必须有<b>输入</b>，不能只靠一个 seed。在「易占」页签选一种起卦方式：</p>
+    <ul>
+      <li><b>时间起卦</b>（默认）：用「当前时间」——年支数 + 月 + 日 取上卦，再加时支取下卦，总和 ÷6 取动爻（梅花易数公式）。<b>不同时间 → 不同卦</b>。</li>
+      <li><b>报数起卦</b>：输入两个数字（或问题文本 hash 成数）——上数 ÷8 上卦、下数 ÷8 下卦、总和 ÷6 动爻。<b>不同数字 → 不同卦</b>。</li>
+      <li><b>随机 seed</b>（兜底）：seed 随机或手输，喂大衍筮法。</li>
+    </ul>
+    <p><b>问题参与 seed</b>：问题文本 hash 进 seed——「同问题同时间」可复现，「不同问题」也不同。</p>
   </div>
   <div class="explain-block">
     <h3>能问什么</h3>
@@ -472,6 +500,136 @@
     return r;
   }
 
+  // ===== 起卦方式：时间 / 报数 / 随机 seed（YY5 修复：补易经起卦输入，不同人/时间/问题 → 不同卦） =====
+  var DIZHI_NUM={子:1,丑:2,寅:3,卯:4,辰:5,巳:6,午:7,未:8,申:9,酉:10,戌:11,亥:12};
+  var DIZHI_LIST=["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+  var XIANTIAN=[7,6,5,4,3,2,1,0];   // 先天数 1..8 → 卦码（乾7..坤0）
+  function mod8(n){ var r=n%8; return r===0?8:r; }
+  function strHash(s){ var h=0; s=s||""; for(var i=0;i<s.length;i++){ h=(Math.imul(h,31)+s.charCodeAt(i))|0; } return Math.abs(h); }
+
+  function finishMeihuaResult(ben,zhi,dong,up,low,total,qh,label){
+    var b=bits6(ben), mask=1<<(6-dong);
+    var v6=[]; for(var i=0;i<6;i++){ var yang=b[i]===1, isDong=(i+1)===dong; v6.push(yang?(isDong?3:1):(isDong?0:2)); }
+    var r={method:label, seed:ben+qh, v6:v6, ben:ben, mask:mask, zhi:zhi,
+           cuo:63-ben, zong:zongC(ben), hu:huC(ben), b:b,
+           dw:dangwei(b), ying:ying(b), zz:zhongzheng(b), dong:[dong-1],
+           up:up, low:low, total:total, qh:qh};
+    r.score=(r.dw>=4?1:0)+(r.ying>=2?1:0)+(r.zz?1:0);
+    r.verdict = r.dong.length===0 ? "静卦贞定，守成为本" : ["凶","中平","吉","大吉"][r.score];
+    return r;
+  }
+
+  // 时间起卦：年支数+月+日 → 上卦；+时支 → 下卦；总和 ÷6 → 动爻（梅花易数公式）
+  function castByTime(yearDz, month, day, hourDz, question){
+    var yn=DIZHI_NUM[yearDz]||1, hn=DIZHI_NUM[hourDz]||1;
+    var up=mod8(yn+month+day), low=mod8(yn+month+day+hn);
+    var total=yn+month+day+hn;
+    var dong=total%6; if(dong===0)dong=6;
+    var qh=strHash(question);
+    var dongEff=((total+qh)%6); if(dongEff===0)dongEff=6;   // 问题 hash 参与动爻（空问题=纯公式，与 Python 黄金一致）
+    var upCode=XIANTIAN[up-1], lowCode=XIANTIAN[low-1];
+    var ben=8*lowCode+upCode, mask=1<<(6-dongEff), zhi=ben^mask;
+    return finishMeihuaResult(ben,zhi,dongEff,up,low,total,qh,
+      "时间起卦（"+yearDz+"年"+month+"月"+day+"日"+hourDz+"时）");
+  }
+
+  // 报数起卦：上数÷8 上卦、下数÷8 下卦、总和÷6 动爻（梅花易数公式）
+  function castByNumber(upNum, lowNum, question){
+    var up=mod8(upNum), low=mod8(lowNum), total=upNum+lowNum;
+    var dong=total%6; if(dong===0)dong=6;
+    var qh=strHash(question);
+    var dongEff=((total+qh)%6); if(dongEff===0)dongEff=6;
+    var upCode=XIANTIAN[up-1], lowCode=XIANTIAN[low-1];
+    var ben=8*lowCode+upCode, mask=1<<(6-dongEff), zhi=ben^mask;
+    return finishMeihuaResult(ben,zhi,dongEff,up,low,total,qh,
+      "报数起卦（上"+upNum+" / 下"+lowNum+"）");
+  }
+
+  // 起卦步骤（时间/报数）：起卦步 + 卦变 + 爻位 + 断语（复用下游管线）
+  function buildStepsMeihua(r, question){
+    var q=(question||"").trim()||"占问", steps=[];
+    steps.push({phase:1,kind:"cast",title:"阶段1 · 起卦（"+r.method+"）",
+      desc:"问："+q+"（"+r.method+"）。上卦数 "+r.up+"（先天八卦数）、下卦数 "+r.low+
+           "，总和 "+r.total+" ÷6 → 动爻第 "+(r.dong[0]+1)+" 爻（问题 hash "+r.qh+" 参与）。"+
+           "本卦 <b>"+r.ben+"</b> "+guaFullName(r.ben)+"，之卦 <b>"+r.zhi+"</b> "+guaFullName(r.zhi)+"。",
+      data:{up:r.up, low:r.low, total:r.total, dong:r.dong[0]+1}});
+    var ops=[
+      {name:"错",code:r.cuo,changed:allChanged(),desc:"错卦：六爻阴阳全反（"+r.ben+" → "+r.cuo+"）。"},
+      {name:"综",code:r.zong,changed:allChanged(),desc:"综卦：六爻上下倒序（"+r.ben+" → "+r.zong+"）。"},
+      {name:"互",code:r.hu,changed:[1,2,3,4],desc:"互卦：取二三四爻为下卦、三四五爻为上卦（"+r.ben+" → "+r.hu+"）。"},
+      {name:"变",code:r.zhi,changed:r.dong.slice(),desc:"变卦：动爻阴阳互变（"+r.ben+" → "+r.zhi+"）。"}
+    ];
+    ops.forEach(function(op){
+      steps.push({phase:2,kind:"guabian",title:"阶段2 · 卦变",
+        desc:"针对"+q+"，"+op.desc, data:{from:r.ben,to:op.code,op:op.name,changed:op.changed}});
+    });
+    var b=r.b;
+    for(var i=0;i<6;i++){
+      var yang=b[i], dwOK=yang===(i%2===0?1:0);
+      steps.push({phase:3,kind:"dangwei",title:"阶段3 · 爻位判定",
+        desc:"针对"+q+"，第"+(i+1)+"爻："+(yang?"阳":"阴")+"居"+(i%2===0?"阳位":"阴位")+" → "+(dwOK?"当位 ✓":"不当位 ✗")+"。当位累计 "+countDW(b,i+1)+"/6。",
+        data:{i:i,changed:[i],rule:"当位",dwOK:dwOK}});
+    }
+    [[0,3],[1,4],[2,5]].forEach(function(p){
+      var ok=b[p[0]]!==b[p[1]];
+      steps.push({phase:3,kind:"ying",title:"阶段3 · 爻位判定",
+        desc:"针对"+q+"，应："+POS[p[0]]+"与"+POS[p[1]]+" "+((b[p[0]]?"阳":"阴"))+"/"+((b[p[1]]?"阳":"阴"))+" → "+(ok?"有应 ✓":"无应 ✗")+"。",
+        data:{changed:p,rule:"应",ok:ok}});
+    });
+    steps.push({phase:3,kind:"zhongzheng",title:"阶段3 · 爻位判定",
+      desc:"针对"+q+"，中正：二爻"+(b[1]?"阳":"阴")+"、五爻"+(b[4]?"阳":"阴")+" → "+(r.zz?"中正具 ✓":"未具 ✗")+"。",
+      data:{changed:[1,4],rule:"中正",zz:r.zz}});
+    steps.push({phase:3,kind:"yaowei_sum",title:"阶段3 · 爻位判定",
+      desc:"针对"+q+"，爻位汇总：当位 <b>"+r.dw+"</b>/6，有应 <b>"+r.ying+"</b>/3，中正 "+(r.zz?"具":"未具")+"。下方并展示本卦卦辞爻辞与体用解释。",
+      data:{}});
+    steps.push({phase:4,kind:"score",title:"阶段4 · 断语",
+      desc:"评分：当位"+(r.dw>=4?"✓":"✗")+" + 有应"+(r.ying>=2?"✓":"✗")+" + 中正"+(r.zz?"✓":"✗")+" = <b>"+r.score+"</b> 分。",
+      data:{score:r.score}});
+    steps.push({phase:4,kind:"verdict",title:"阶段4 · 断语",
+      desc:verdictForQuestion(q, r), data:{verdict:r.verdict}});
+    return steps;
+  }
+
+  // 读取起卦输入 + 模式切换
+  function readTimeInputs(){
+    return {yearDz:document.getElementById("tzYear").value,
+            month:parseInt(document.getElementById("tzMonth").value,10)||1,
+            day:parseInt(document.getElementById("tzDay").value,10)||1,
+            hourDz:document.getElementById("tzHour").value};
+  }
+  function readNumInputs(){
+    return {up:parseInt(document.getElementById("numUp").value,10)||0,
+            low:parseInt(document.getElementById("numLow").value,10)||0};
+  }
+  function setMode(m){
+    document.getElementById("castMode").value=m;
+    document.getElementById("timeInputs").style.display=(m==="time")?"":"none";
+    document.getElementById("numInputs").style.display=(m==="number")?"":"none";
+    document.getElementById("seedInputs").style.display=(m==="seed")?"":"none";
+  }
+  function onCastMode(){ setMode(document.getElementById("castMode").value); go(); }
+  function useNow(){
+    var now=new Date();
+    var y=now.getFullYear();
+    var yz=(y-4)%12; if(yz<0)yz+=12;                 // 年支 = (年-4) mod 12
+    document.getElementById("tzYear").value=DIZHI_LIST[yz];
+    document.getElementById("tzMonth").value=now.getMonth()+1;
+    document.getElementById("tzDay").value=now.getDate();
+    var h=now.getHours();
+    var hz=Math.floor(((h+1)%24)/2);                  // 时辰 → 地支序号
+    document.getElementById("tzHour").value=DIZHI_LIST[hz];
+    go();
+  }
+  function exampleTime(){
+    setMode("time");
+    document.getElementById("tzYear").value="子";
+    document.getElementById("tzMonth").value=1;
+    document.getElementById("tzDay").value=1;
+    document.getElementById("tzHour").value="子";
+    go();
+  }
+
+  // ===== 体用解释（借鉴梅花易数：动爻所在经卦为用、另一为体） =====
   function tiyong(r){
     var b=r.b;
     var lower=bits3(b,0), upper=bits3(b,3);
@@ -697,6 +855,12 @@
     document.getElementById("stepno").textContent="第 "+(curStep+1)+" / "+STEPS.length+" 步";
     var visual="", numbers="", extra="";
     if(st.phase===1){
+      if(st.kind==="cast"){
+        visual='<div class="meihua-cast">'+st.desc+'</div>'+
+          '<div class="guas">'+guaHTML(r.ben,{title:"本卦",dong:r.dong})+
+          '<div class="arrow">→</div>'+guaHTML(r.zhi,{title:"之卦",dong:r.dong})+'</div>';
+        numbers='<div class="nums">上卦 <b>'+r.up+'</b>（先天数）· 下卦 <b>'+r.low+'</b> · 总和 <b>'+r.total+'</b> ÷6 → 动爻第'+(r.dong[0]+1)+'爻<br>本卦 '+r.ben+' '+guaFullName(r.ben)+' → 之卦 '+r.zhi+' '+guaFullName(r.zhi)+'</div>';
+      } else {
       visual=renderStalks(st)+renderChengua(r, st.data.lit.length);
       numbers='<div class="nums">第 '+(st.data.i+1)+' 爻 · 第 '+(st.data.k!==undefined?(st.data.k+1):"-")+' 变<br>'+
               '当前策数 <b>'+(st.data.n!==undefined?st.data.n:49)+'</b> / 49'+
@@ -706,6 +870,7 @@
               (st.data.gua!==undefined?('　归奇去 '+st.data.gua):'')+
               (st.data.six!==undefined?('　得策 '+st.data.six+' → 四象 v='+st.data.v+'（'+SX[st.data.v]+'）'):'')+
               '</div>';
+      }
     } else if(st.phase===2){
       var d=st.data;
       var changed={}; d.changed.forEach(function(i){changed[i]=1;});
@@ -751,14 +916,18 @@
 
   var RESULT=null, STEPS=[], QUESTION="占问", curStep=0, autoTimer=null;
   function go(){
-    var seed=(document.getElementById("seed").value|0);
-    QUESTION=(document.getElementById("question").value||"").trim()||"占问";
-    RESULT=computeFull(seed);
-    STEPS=buildSteps(RESULT, QUESTION);
+    var mode=document.getElementById("castMode").value;
+    var question=(document.getElementById("question").value||"").trim()||"占问";
+    var r;
+    if(mode==="time"){ var t=readTimeInputs(); r=castByTime(t.yearDz,t.month,t.day,t.hourDz,question); }
+    else if(mode==="number"){ var n=readNumInputs(); r=castByNumber(n.up,n.low,question); }
+    else { var seed=(document.getElementById("seed").value|0)+strHash(question); r=computeFull(seed); }
+    QUESTION=question; RESULT=r;
+    STEPS = (mode==="seed") ? buildSteps(r, question) : buildStepsMeihua(r, question);
     curStep=0;
     stopAuto();
     render();
-    addHistory(seed, QUESTION, RESULT);
+    addHistory(r.seed, question, r);
   }
   function next(){ if(curStep<STEPS.length-1){curStep++;render();} else stopAuto(); }
   function prev(){ if(curStep>0){curStep--;render();} }
@@ -770,8 +939,8 @@
     document.getElementById("autoBtn").textContent="⏸ 暂停";
   }
   function stopAuto(){ if(autoTimer){clearInterval(autoTimer);autoTimer=null;} document.getElementById("autoBtn").textContent="▶ 自动播放"; }
-  function quick(s){ document.getElementById("seed").value=s; go(); }
-  function quickQuestion(q, s){ document.getElementById("question").value=q; document.getElementById("seed").value=s; go(); }
+  function quick(s){ setMode("seed"); document.getElementById("seed").value=s; go(); }
+  function quickQuestion(q, s){ setMode("seed"); document.getElementById("question").value=q; document.getElementById("seed").value=s; go(); }
 
   var HISTORY=[];
   function addHistory(seed, question, r){
@@ -805,6 +974,40 @@
     go();
   }
   function delHistory(idx){ HISTORY.splice(idx,1); renderHistory(); }
+
+  // ---------- 自检：起卦公式（时间/报数）vs Python 黄金 ----------
+  function selfcheckMeihua(){
+    var cases=[
+      {label:"时间 子年正月一日子时（空问题）", r:castByTime("子",1,1,"子",""), ben:37, zhi:33, dong:4},
+      {label:"报数 13/27（空问题）", r:castByNumber(13,27,""), ben:43, zhi:47, dong:4},
+      {label:"报数 8/16 → 坤/坤", r:castByNumber(8,16,""), up:8, low:8, dong:6}
+    ];
+    var ok=0, total=cases.length, lines=[];
+    cases.forEach(function(c){
+      var pass=true;
+      if(c.ben!==undefined && c.r.ben!==c.ben) pass=false;
+      if(c.zhi!==undefined && c.r.zhi!==c.zhi) pass=false;
+      if(c.dong!==undefined && (c.r.dong[0]+1)!==c.dong) pass=false;
+      if(c.up!==undefined && c.r.up!==c.up) pass=false;
+      if(c.low!==undefined && c.r.low!==c.low) pass=false;
+      if(pass) ok++;
+      lines.push(c.label+": "+(pass?"✓":"✗")+"（ben="+c.r.ben+" 之卦="+c.r.zhi+" 动爻="+(c.r.dong[0]+1)+"）");
+    });
+    var a=castByTime("子",1,1,"子",""), b=castByTime("子",1,2,"子","");
+    var diffInput = (a.ben!==b.ben);
+    var a2=castByTime("子",1,1,"子","");
+    var repro = (a.ben===a2.ben && a.zhi===a2.zhi && a.dong[0]===a2.dong[0]);
+    var q1=castByTime("子",1,1,"子","问题甲"), q2=castByTime("子",1,1,"子","问题乙");
+    var diffQ = (q1.zhi!==q2.zhi || q1.dong[0]!==q2.dong[0]);
+    var allOk = ok===total && diffInput && repro && diffQ;
+    var el=document.getElementById("selfcheck");
+    if(el){
+      el.className="selfcheck "+(allOk?"ok":"bad");
+      el.innerHTML += "<br>起卦自检（时间/报数公式 vs Python 黄金 + 不同输入/问题→不同卦 + 可复现）：<b>"+ok+"/"+total+"</b> 公式通过；不同输入→不同卦 "+(diffInput?"✓":"✗")+"；同输入可复现 "+(repro?"✓":"✗")+"；不同问题→不同卦 "+(diffQ?"✓":"✗")+"<br>"+lines.join("　");
+    }
+    if(typeof console!=="undefined") console.log("[YY5 meihua selfcheck] "+ok+"/"+total+" diffInput="+diffInput+" repro="+repro+" diffQ="+diffQ);
+    return allOk;
+  }
 
   function selfcheck(){
     var ok=0, total=0, lines=[];
@@ -853,7 +1056,7 @@
     var zhi=ben^mask;
     var b=bits6(ben);
     var dong=[dongPos];
-    var r={seed:ben, v6:b.map(function(x){return x?3:2;}), ben:ben, mask:mask, zhi:zhi,
+    var r={seed:ben+strHash(question), v6:b.map(function(x){return x?3:2;}), ben:ben, mask:mask, zhi:zhi,
             cuo:63-ben, zong:zongC(ben), hu:huC(ben), b:b,
             dw:dangwei(b), ying:ying(b), zz:zhongzheng(b), dong:dong};
     r.score=(r.dw>=4?1:0)+(r.ying>=2?1:0)+(r.zz?1:0);
@@ -1058,17 +1261,20 @@
   }
 
   if(typeof document!=="undefined"){
+    var ySel=document.getElementById("tzYear"), hSel=document.getElementById("tzHour");
+    DIZHI_LIST.forEach(function(d){ ySel.add(new Option(d,d)); hSel.add(new Option(d,d)); });
     document.getElementById("seed").addEventListener("keydown",function(e){ if(e.key==="Enter") go(); });
     document.getElementById("question").addEventListener("keydown",function(e){ if(e.key==="Enter") go(); });
     document.getElementById("speed").addEventListener("input",function(){ if(autoTimer){stopAuto();toggleAuto();} });
     document.getElementById("mhNum1").addEventListener("keydown",function(e){ if(e.key==="Enter") goMeihua(); });
     document.getElementById("mhNum2").addEventListener("keydown",function(e){ if(e.key==="Enter") goMeihua(); });
     document.getElementById("mhQuestion").addEventListener("keydown",function(e){ if(e.key==="Enter") goMeihua(); });
-    go();
+    useNow();
     selfcheck();
+    selfcheckMeihua();
     renderHistory();
   }
-  if(typeof window!=="undefined"){ window.__YY4={compute:computeFull,buildSteps:buildSteps,verdictForQuestion:verdictForQuestion,GOLDEN:GOLDEN,runYil:runYil,meihuaCast:meihuaCast,tiyong:tiyong}; }
+  if(typeof window!=="undefined"){ window.__YY4={compute:computeFull,buildSteps:buildSteps,buildStepsMeihua:buildStepsMeihua,verdictForQuestion:verdictForQuestion,GOLDEN:GOLDEN,runYil:runYil,meihuaCast:meihuaCast,castByTime:castByTime,castByNumber:castByNumber,strHash:strHash,tiyong:tiyong}; }
 
   // ===== PWA：注册 Service Worker（离线可用） =====
   if('serviceWorker' in navigator){
