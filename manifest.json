@@ -1,0 +1,17 @@
+{
+  "name": "易占演示可视化（兰台·易机）",
+  "short_name": "易占",
+  "description": "「兰台·易机」四值路线 · 大衍成卦 → 卦变 → 爻位判定 → 卦辞爻辞 → 体用解释 → 断语 的教学可视化。",
+  "start_url": "./可视化手机版.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f1e7",
+  "theme_color": "#a03b2a",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
