@@ -133,6 +133,13 @@
   .jx-panel .jx-rule{margin:4px 0;}
   .jx-panel .jx-note{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.6;}
 
+  /* ===== 针对具体问题面板（YY8：问题细化 + 类别专属白话建议） ===== */
+  .q-panel{border:2px solid var(--hl);border-radius:10px;padding:12px 14px;margin:10px 0;background:#fff8e8;}
+  .q-panel h4{margin:0 0 6px;font-size:14px;color:var(--accent);}
+  .q-panel .q-line{font-size:13.5px;line-height:1.75;margin-bottom:6px;}
+  .q-panel .q-advice{font-size:13.5px;line-height:1.85;color:var(--ink);background:#fbf8f0;border:1px dashed var(--border);border-radius:8px;padding:9px 11px;}
+  .q-panel .q-note{font-size:11.5px;color:var(--muted);line-height:1.65;margin-top:6px;}
+
   /* ===== 历史记录 ===== */
   .history-wrap{max-width:1040px;margin:0 auto 30px;padding:0 12px;}
   .history-list{display:flex;flex-direction:column;gap:8px;}
@@ -230,7 +237,7 @@
   </div>
   <div class="guide-steps">
     <div class="guide-step"><span class="guide-no">①</span> 选起卦方式：<b>时间/报数</b>=梅花易数·确定性；<b>seed</b>=大衍·随机</div>
-    <div class="guide-step"><span class="guide-no">②</span> 输入<b>问题</b>（如 本月财运 / 工作调动 / 出行平安 / 考试成绩）</div>
+    <div class="guide-step"><span class="guide-no">②</span> 输入<b>问题</b>（问题只参与起卦，决定这一卦；答案由卦象和卦辞爻辞给出）</div>
     <div class="guide-step"><span class="guide-no">③</span> 点「<b>起卦</b>」看机器用易经算这件事</div>
   </div>
 </div>
@@ -263,12 +270,14 @@
     <span class="seed-note">随机源自动生成 = 蓍草随机</span>
   </span>
   <label>占问问题</label>
-  <input id="question" class="qinput" type="text" value="本月财运" placeholder="如 本月财运 / 工作调动 / 出行平安 / 考试成绩" autocomplete="off">
+  <input id="question" class="qinput" type="text" value="投资能不能赚" placeholder="如 投资能不能赚 / 该不该跳槽 / 这段感情能不能成 / 面试有戏吗" autocomplete="off">
   <button onclick="go()">起卦</button>
-  <button class="qbtn" onclick="quickQuestion('本月财运',20261299)">本月财运</button>
-  <button class="qbtn" onclick="quickQuestion('工作调动',20261217)">工作调动</button>
-  <button class="qbtn" onclick="quickQuestion('出行平安',20261234)">出行平安</button>
-  <button class="qbtn" onclick="quickQuestion('考试成绩',20261258)">考试成绩</button>
+  <button class="qbtn" onclick="quickQuestion('投资能不能赚',20261299)">投资能不能赚</button>
+  <button class="qbtn" onclick="quickQuestion('该不该跳槽',20261217)">该不该跳槽</button>
+  <button class="qbtn" onclick="quickQuestion('这段感情能不能成',20261234)">这段感情能不能成</button>
+  <button class="qbtn" onclick="quickQuestion('这次考试能不能过',20261258)">这次考试能不能过</button>
+  <button class="qbtn" onclick="quickQuestion('面试有戏吗',20261201)">面试有戏吗</button>
+  <button class="qbtn" onclick="quickQuestion('装修选哪家',20261288)">装修选哪家</button>
   <button onclick="exampleTime()">示例：子年正月初一子时</button>
 </div>
 <main>
@@ -360,16 +369,18 @@
       <li><b>报数起卦</b>：输入两个数字（或问题文本 hash 成数）——上数 ÷8 上卦、下数 ÷8 下卦、总和 ÷6 动爻。<b>不同数字 → 不同卦</b>。</li>
       <li><b>大衍 seed</b>（真随机源）：点「起卦」自动生成随机 seed（像扔 49 根竹签），喂大衍筮法。可勾「固定 seed」复现。</li>
     </ul>
-    <p><b>问题参与 seed</b>：问题文本 hash 进 seed——「同问题同时间」可复现，「不同问题」也不同。</p>
+    <p><b>问题参与 seed</b>：问题文本 hash 进 seed——「同问题同时间」可复现，「不同问题」也不同。问题只参与起卦（决定这一卦），答案由卦象和卦辞爻辞给出。</p>
   </div>
   <div class="explain-block">
     <h3>能问什么</h3>
-    <p><span class="good">能问</span>事情类问题，比如：</p>
+    <p><span class="good">能问</span>具体的事情类问题。机器<b>不预设问题类别</b>——问题只参与起卦（hash 进随机源，决定这一卦），答案完全由卦象和卦辞爻辞给出：</p>
     <ul>
-      <li>本月财运 / 投资盈亏</li>
-      <li>工作调动 / 升职前景</li>
-      <li>出行平安 / 远行顺利否</li>
-      <li>考试成绩 / 升学录取</li>
+      <li><b>本卦</b>：卦辞原文 + 白话——这个卦在讲什么；</li>
+      <li><b>动爻</b>：爻辞原文 + 白话——这一爻在提醒什么；</li>
+      <li><b>之卦</b>：变卦卦辞原文 + 白话——事情走向哪里；</li>
+      <li><b>体用生克</b>：体卦/用卦五行生克 → 吉凶（用生体/体克用/比和吉，体生用/用克体凶）；</li>
+      <li><b>错综互</b>：错卦/综卦/互卦的卦象关系；</li>
+      <li><b>断语</b>：由当位/应/中正 + 体用生克 + 卦辞吉凶综合给出。</li>
     </ul>
     <p>机器流程（大衍成卦 → 卦变 → 爻位判定 → 卦辞爻辞 → 体用解释 → 断语）：</p>
     <div class="flow">
@@ -386,15 +397,16 @@
     <p>易占流程按<b>卦象</b>断吉凶，<b>不会算数</b>。要算数，请切到上面的「<b>计算</b>」页签。</p>
   </div>
   <div class="explain-block">
-    <h3>卦象解释（白话版）是什么</h3>
-    <p>起卦完成后，在结果末尾会给出「<b>卦象解释</b>」面板，用大白话讲清楚四件事：</p>
+    <h3>「卦象断语」面板与「卦象解释（白话版）」是什么</h3>
+    <p>起卦完成后，断语步会给出「<b>卦象断语</b>」面板：先<b>复述你的问题</b>（问题只参与起卦），再给出<b>由卦象综合的断语</b>——当位/应/中正 + 体用生克 + 卦辞吉凶，<b>不按问题类别给模板建议</b>。</p>
+    <p>随后保留「<b>卦象解释（白话版）</b>」面板，用大白话讲清楚四件事：</p>
     <ul>
       <li><b>本卦解释</b>：卦辞原文 + 白话——这个卦在讲什么、在你问的事上是什么意思；</li>
-      <li><b>动爻解释</b>：动爻爻辞原文 + 白话——这一爻在提醒你什么（按爻位生成的模板提示）；</li>
+      <li><b>动爻解释</b>：动爻爻辞原文 + 白话——这一爻在提醒你什么；</li>
       <li><b>之卦解释</b>：变卦卦辞原文 + 白话——事情最终走向哪里；</li>
-      <li><b>断语通俗版</b>：把「当位 x/6、有应 x/3、中正、吉凶」这些专业判定翻译成大白话。</li>
+      <li><b>断语通俗版</b>：把「当位 x/6、有应 x/3、中正、体用生克、吉凶」这些专业判定翻译成大白话。</li>
     </ul>
-    <p class="note">说明：卦辞白话为简化卦义提炼（非逐字翻译，可扩展为完整白话）；动爻白话为按爻位生成的模板提示；断语通俗版与机器评分同口径。</p>
+    <p class="note">说明：卦辞白话为简化卦义提炼（非逐字翻译，可扩展为完整白话）；动爻白话来自爻辞；断语通俗版与机器评分同口径；体用生克与错综互均为易经算式，非人工预设。</p>
   </div>
   <div class="explain-block">
     <h3>这台机器怎么用易经算一件事</h3>
@@ -736,7 +748,7 @@
       desc:"评分：当位"+(r.dw>=4?"✓":"✗")+" + 有应"+(r.ying>=2?"✓":"✗")+" + 中正"+(r.zz?"✓":"✗")+" = <b>"+r.score+"</b> 分。",
       data:{score:r.score}});
     steps.push({phase:4,kind:"verdict",title:"阶段4 · 断语",
-      desc:verdictForQuestion(q, r), data:{verdict:r.verdict}});
+      desc:verdictForQuestion(q, r).text, data:{verdict:r.verdict}});
     return steps;
   }
 
@@ -796,24 +808,72 @@
   }
   function bits3(b,off){ return [b[off],b[off+1],b[off+2]]; }
 
-  function verdictForQuestion(question, r){
-    var base = r.verdict, q = (question||"").trim() || "占问";
-    var kw = [
-      {key:["财","钱","收入","利"], dom:"财运"},
-      {key:["工作","事业","调动","升职","职位"], dom:"工作"},
-      {key:["出行","平安","旅行","远行"], dom:"出行"},
-      {key:["考试","成绩","学业","升学"], dom:"学业"}
+  // ===== 体用生克（梅花易数·五行生克——易经算式，非人工预设） =====
+  var WUXING = {0:"土",1:"土",2:"水",3:"木",4:"木",5:"火",6:"金",7:"金"}; // 坤艮土、坎水、震巽木、离火、兑乾金
+  var SHENG = {"木":"火","火":"土","土":"金","金":"水","水":"木"}; // A生B
+  var KE = {"木":"土","土":"水","水":"火","火":"金","金":"木"};   // A克B
+  function wxOfTrigram(t){ return WUXING[t]; }
+  // 体卦/用卦五行生克关系（用 vs 体）：比和/用生体/体克用/体生用/用克体
+  function tiyongShengke(tiCode, yongCode){
+    var ti = wxOfTrigram(tiCode & 7), yong = wxOfTrigram(yongCode & 7);
+    var rel;
+    if(ti===yong) rel="比和";
+    else if(SHENG[yong]===ti) rel="用生体";
+    else if(KE[ti]===yong) rel="体克用";
+    else if(SHENG[ti]===yong) rel="体生用";
+    else if(KE[yong]===ti) rel="用克体";
+    else rel="无关";
+    var good = (rel==="用生体"||rel==="体克用"||rel==="比和");
+    return {ti:ti, yong:yong, rel:rel, good:good};
+  }
+  // ===== 错综互解释（卦象关系——易经算式） =====
+  function cuozonghuPanelHTML(r){
+    var rows=[
+      {name:"错卦",code:r.cuo,desc:"错卦：六爻阴阳全反，看事情的反面与另一面（"+r.ben+" → "+r.cuo+"）。"},
+      {name:"综卦",code:r.zong,desc:"综卦：六爻上下倒序，换一个立场看同一件事（"+r.ben+" → "+r.zong+"）。"},
+      {name:"互卦",code:r.hu,desc:"互卦：取二三四爻为下卦、三四五爻为上卦，看事情内在的发展过程（"+r.ben+" → "+r.hu+"）。"}
     ];
-    var dom = "所问之事";
-    for(var i=0;i<kw.length;i++){ for(var j=0;j<kw[i].key.length;j++){ if(q.indexOf(kw[i].key[j])>=0){ dom=kw[i].dom; break; } } if(dom!=="所问之事") break; }
-    var adv = {
-      "大吉": dom+"大吉大利，向好可期，宜把握时机、主动进取。",
-      "吉": dom+"有起色，宜稳步推进。",
-      "中平": dom+"平常，宜守不宜急。",
-      "凶": dom+"有阻，宜谨慎守成、不宜冒进。",
-      "静卦贞定，守成为本": dom+"宜守成为本，静待时机。"
-    }[base] || dom+"宜审时度势。";
-    return "问"+q+"：本卦 "+guaFullName(r.ben)+" → 之卦 "+guaFullName(r.zhi)+"，当位 "+r.dw+"/6、有应 "+r.ying+"/3、中正 "+(r.zz?"具":"未具")+"，评 "+r.score+" 分，断："+base+"。"+adv;
+    var html='<div class="explain-panel"><h4>错综互（卦象关系）</h4>';
+    rows.forEach(function(x){
+      html+='<div class="rule"><b>'+x.name+' · '+guaFullName(x.code)+'</b>：'+x.desc+'<br><span class="jx-ci">卦辞：'+guaCi(x.code)+'</span></div>';
+    });
+    html+='<div class="rule">错看反面、综看立场、互看内因——三卦互为参照，共同刻画本卦的全貌。</div>';
+    html+='</div>';
+    return html;
+  }
+  function escapeHtml(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+  // ===== 断语（由卦象综合：当位/应/中正 + 体用生克 + 卦辞吉凶——不按问题类别） =====
+  function verdictFromGua(r){
+    var score=(r.dw>=4?1:0)+(r.ying>=2?1:0)+(r.zz?1:0);
+    var t=tiyong(r), sk=tiyongShengke(t.tiCode,t.yongCode);
+    var base = r.dong.length===0 ? "静卦贞定，守成为本" : ["凶","中平","吉","大吉"][score];
+    var verdict = base;
+    if(r.dong.length>0){
+      if(sk.good && score>=1) verdict = score>=2 ? "大吉" : "吉";
+      if(!sk.good && score<=1) verdict = score===0 ? "凶" : "中平";
+    }
+    return {verdict:verdict, score:score, sk:sk, t:t, base:base};
+  }
+  function verdictText(r, question){
+    var v=verdictFromGua(r), sk=v.sk;
+    var q=(question||"").trim() || "占问";
+    var skTxt = sk.good ? "体用生克「"+sk.rel+"」主吉（体得助）" : "体用生克「"+sk.rel+"」主凶（体泄受克）";
+    return "问"+q+"：本卦 "+guaFullName(r.ben)+" → 之卦 "+guaFullName(r.zhi)+"，当位 "+r.dw+"/6、有应 "+r.ying+"/3、中正 "+(r.zz?"具":"未具")+
+      "，爻位评 "+v.score+" 分；"+skTxt+"；断："+v.verdict+"。";
+  }
+  // 针对「占问问题」的断语文本（由卦象给，不按类别；保留旧接口供步骤管线调用）
+  function verdictForQuestion(question, r){
+    return {text: verdictText(r, question), category:"", catName:"卦象", advice: verdictText(r, question)};
+  }
+  // 「卦象断语」面板：复述问题 + 卦象综合断语（不标类别、不按类别给建议）
+  function verdictPanelHTML(question, r){
+    var q=(question||"").trim() || "占问";
+    return '<div class="q-panel"><h4>卦象断语</h4>'+
+      '<div class="q-line">你问的是：<b>'+escapeHtml(q)+'</b><span class="tag">答案由卦象给出</span></div>'+
+      '<div class="q-advice">'+verdictText(r, q)+'</div>'+
+      '<div class="q-note">说明：问题只参与起卦（决定这一卦），答案由卦象与卦辞爻辞给出——不按问题类别给模板建议。白话解读见下方「卦象解释」面板。</div>'+
+      '</div>';
   }
 
   function buildSteps(r, question){
@@ -889,7 +949,7 @@
       desc:"评分：当位"+(r.dw>=4?"✓":"✗")+" + 有应"+(r.ying>=2?"✓":"✗")+" + 中正"+(r.zz?"✓":"✗")+" = <b>"+r.score+"</b> 分。",
       data:{score:r.score}});
     steps.push({phase:4,kind:"verdict",title:"阶段4 · 断语",
-      desc:verdictForQuestion(q, r), data:{verdict:r.verdict}});
+      desc:verdictForQuestion(q, r).text, data:{verdict:r.verdict}});
     return steps;
   }
 
@@ -988,11 +1048,12 @@
   }
 
   function tiyongPanelHTML(r){
-    var t=tiyong(r);
-    var html='<div class="explain-panel"><h4>体用解释（梅花易数）</h4>'+
+    var t=tiyong(r), sk=tiyongShengke(t.tiCode,t.yongCode);
+    var html='<div class="explain-panel"><h4>体用解释（梅花易数·体用生克）</h4>'+
       '<div class="rule">'+t.note+'</div>'+
-      '<div class="rule"><span class="tw">体卦（我/主体）：</span>'+t.tiName+' = '+guaFullName(t.tiCode)+'（'+guaCi(t.tiCode)+'）</div>'+
-      '<div class="rule"><span class="di">用卦（事/客体）：</span>'+t.yongName+' = '+guaFullName(t.yongCode)+'（'+guaCi(t.yongCode)+'）</div>'+
+      '<div class="rule"><span class="tw">体卦（我/主体）：</span>'+t.tiName+' = '+guaFullName(t.tiCode)+'（五行 '+sk.ti+'）</div>'+
+      '<div class="rule"><span class="di">用卦（事/客体）：</span>'+t.yongName+' = '+guaFullName(t.yongCode)+'（五行 '+sk.yong+'）</div>'+
+      '<div class="rule '+(sk.good?'ok':'bad')+'">体用生克：<b>'+sk.rel+'</b> → '+(sk.good?'<b>吉</b>（用生体/体克用/比和，体得助）':'<b>凶</b>（体生用/用克体，体泄受克）')+'。</div>'+
       '<div class="rule">吉凶权重：用卦最紧 &gt; 互卦次之 &gt; 变卦再次之。体用生克比和定吉凶倾向。</div></div>';
     return html;
   }
@@ -1037,13 +1098,14 @@
       if(st.kind==="yaowei_sum"){
         visual=guaHTML(r.ben,{title:"本卦",dong:r.dong});
         numbers='<div class="nums">当位 <b>'+r.dw+'</b>/6 · 有应 <b>'+r.ying+'</b>/3 · 中正 '+(r.zz?"具":"未具")+'</div>';
-        extra=ciPanelHTML(r)+tiyongPanelHTML(r)+jixiangPanelHTML(r);
+        extra=ciPanelHTML(r)+tiyongPanelHTML(r)+cuozonghuPanelHTML(r)+jixiangPanelHTML(r);
       } else {
-        visual='<div class="verdict">'+verdictForQuestion(QUESTION, r)+'</div>';
-        numbers='<div class="nums">基础断语：<b>'+r.verdict+'</b><br>本卦 '+guaFullName(r.ben)+' → 之卦 '+guaFullName(r.zhi)+
+        var v=verdictFromGua(r);
+        visual=verdictPanelHTML(QUESTION, r);
+        numbers='<div class="nums">卦象断语：<b>'+v.verdict+'</b>（爻位评 '+v.score+' · 体用 '+v.sk.rel+'）<br>本卦 '+guaFullName(r.ben)+' → 之卦 '+guaFullName(r.zhi)+
                 '<br>动爻：'+(r.dong.length?r.dong.map(function(i){return i+1;}).join("、"):"无")+
                 '<br>错 '+guaFullName(r.cuo)+' · 综 '+guaFullName(r.zong)+' · 互 '+guaFullName(r.hu)+'</div>';
-        extra=ciPanelHTML(r)+tiyongPanelHTML(r);
+        extra=ciPanelHTML(r)+tiyongPanelHTML(r)+cuozonghuPanelHTML(r);
       }
     }
     document.getElementById("visual").innerHTML=visual;
@@ -1254,6 +1316,41 @@
     return ok;
   }
 
+  // ---------- 自检：去人工预设（问题只参与起卦，答案由卦象给出） ----------
+  function selfcheckNoPreset(){
+    var cases=[
+      "投资能不能赚","该不该跳槽","这段感情能不能成","这次考试能不能过",
+      "面试有戏吗","装修选哪家","远行安不安全","这病要不要手术",
+      "跟朋友合伙开店","钱包丢了能找回吗","孩子叛逆怎么办","跟邻居有纠纷怎么办"
+    ];
+    var ok=0,total=cases.length,lines=[];
+    var seen={};
+    cases.forEach(function(q){
+      var seed=20261299+strHash(q);
+      var r=computeFull(seed);
+      var h=verdictPanelHTML(q,r);
+      seen[r.ben+":"+r.zhi]=1;
+      var noCat = (h.indexOf("类别：财运")<0 && h.indexOf("类别：工作")<0 && h.indexOf("类别：感情")<0 && h.indexOf("类别：学业")<0 && h.indexOf("类别：通用")<0);
+      var fromGua = (h.indexOf(guaFullName(r.ben))>=0 && h.indexOf("答案由卦象给出")>=0);
+      var skPanel = (tiyongPanelHTML(r).indexOf("体用生克")>=0);
+      if(noCat && fromGua && skPanel) ok++;
+      lines.push(q+"→"+guaFullName(r.ben)+"("+r.ben+")之卦"+guaFullName(r.zhi)+": "+(noCat&&fromGua&&skPanel?"✓":"✗"));
+    });
+    var distinct=Object.keys(seen).length;
+    var diffGua = distinct>=3;
+    var r0=computeFull(20261299+strHash("投资能不能赚"));
+    var jx=jixiangPanelHTML(r0);
+    var fromCi = jx.indexOf("卦辞原文："+guaCi(r0.ben))>=0;
+    var allOk = ok===total && diffGua && fromCi;
+    var el=document.getElementById("selfcheck");
+    if(el){
+      el.className="selfcheck "+(allOk?"ok":"bad");
+      el.innerHTML += "<br>去人工预设自检（问题只参与起卦；不同问题→不同卦；答案由卦象给出；体用生克面板；解释来自卦辞）：<b>"+ok+"/"+total+"</b> 通过；不同问题→不同卦 "+(diffGua?"✓":"✗")+"（"+distinct+" 种）；解释来自卦辞 "+(fromCi?"✓":"✗")+"<br>"+lines.join("　");
+    }
+    if(typeof console!=="undefined") console.log("[YY9 nopreset selfcheck] "+ok+"/"+total+" diffGua="+diffGua+" fromCi="+fromCi);
+    return allOk;
+  }
+
   function meihuaCast(mode, n1, n2, question, timeInputs){
     var upper, lower, dongPos;
     if(mode==="number"){
@@ -1314,9 +1411,11 @@
     html+='<div class="explain-panel"><h4>体用解释</h4>'+
           '<div class="rule">'+t.note+'</div>'+
           '<div class="rule">吉凶权重：用卦最紧 &gt; 互卦次之 &gt; 变卦再次之。体用生克比和定吉凶倾向。</div></div>';
-    html+='<div class="verdict">'+verdictForQuestion(question, r)+'</div>';
+    html+=verdictPanelHTML(question, r);
+    html+=cuozonghuPanelHTML(r);
     html+=jixiangPanelHTML(r);
-    html+='<div class="nums">当位 '+r.dw+'/6 · 有应 '+r.ying+'/3 · 中正 '+(r.zz?"具":"未具")+' · 评分 '+r.score+' · 断语：'+r.verdict+'</div>';
+    var mvv=verdictFromGua(r);
+    html+='<div class="nums">当位 '+r.dw+'/6 · 有应 '+r.ying+'/3 · 中正 '+(r.zz?"具":"未具")+' · 评分 '+r.score+' · 体用 '+mvv.sk.rel+' · 断语：'+mvv.verdict+'</div>';
     document.getElementById("mhResult").innerHTML=html;
     addHistory(r.seed, question, r);
   }
@@ -1506,6 +1605,7 @@
     selfcheckMeihua();
     selfcheckSeed();
     selfcheckJixiang();
+    selfcheckNoPreset();
     renderHistory();
   }
   if(typeof window!=="undefined"){ window.__YY4={compute:computeFull,buildSteps:buildSteps,buildStepsMeihua:buildStepsMeihua,verdictForQuestion:verdictForQuestion,GOLDEN:GOLDEN,runYil:runYil,meihuaCast:meihuaCast,castByTime:castByTime,castByNumber:castByNumber,strHash:strHash,tiyong:tiyong}; }
