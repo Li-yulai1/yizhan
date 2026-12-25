@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#a03b2a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="易占">
+<meta name="mobile-web-app-capable" content="yes">
+<title>易占演示可视化 · 手机版（兰台·易机）</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+  :root{
+    --paper:#f6f1e7; --ink:#2c2a26; --line:#2c2a26; --accent:#a03b2a;
+    --dong:#d97a1f; --muted:#7a736a; --card:#fffdf7; --border:#d8cfba;
+    --ok:#3a7d44; --bad:#a03b2a; --hl:#f0c14b;
+    --tian:#2b4a7a; --di:#2f6a3a; --gold:#b8860b;
+    --tap:44px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{margin:0;font-family:"Songti SC","SimSun","Noto Serif CJK SC","PingFang SC",serif;background:var(--paper);color:var(--ink);
+       padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);}
+  header{padding:16px 14px 6px;text-align:center;}
+  h1{margin:0 0 4px;font-size:19px;letter-spacing:1px;}
+  .sub{color:var(--muted);font-size:11.5px;line-height:1.6;}
+  .seedbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:10px 12px;align-items:center;}
+  .seedbar label{font-size:13px;color:var(--muted);}
+  .seedbar input{width:100%;max-width:200px;font-family:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);-webkit-appearance:none;}
+  .seedbar input:focus{outline:2px solid var(--accent);}
+  .seedbar button{font-family:inherit;font-size:14px;padding:11px 14px;cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--border);border-radius:8px;min-height:var(--tap);}
+  .seedbar button:active{background:#efe8d8;transform:scale(.98);}
+  .seedbar input.qinput{width:100%;max-width:none;}
+  .seedbar button.qbtn{background:#f0e6d2;}
+  .qbanner{font-size:14px;color:var(--accent);background:#f3ead6;border:1px solid var(--border);border-radius:8px;padding:9px 12px;margin:0 0 10px;line-height:1.6;}
+  .qbanner b{color:var(--accent);}
+  main{max-width:1040px;margin:0 auto 30px;padding:0 12px;}
+  .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;margin:6px 0 12px;}
+  .controls button{font-family:inherit;font-size:15px;padding:12px 14px;cursor:pointer;background:var(--accent);color:#fff;border:none;border-radius:10px;min-height:var(--tap);flex:1 1 90px;}
+  .controls button.sec{background:var(--card);color:var(--ink);border:1px solid var(--border);flex:1 1 70px;}
+  .controls button:active{filter:brightness(.95);transform:scale(.98);}
+  .controls input[type=range]{width:100%;max-width:150px;accent-color:var(--accent);}
+  .stepno{font-size:12px;color:var(--muted);flex:1 1 100%;text-align:center;}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;}
+  .phasebadge{display:inline-block;font-size:13px;font-weight:bold;padding:4px 12px;border-radius:14px;margin-bottom:8px;}
+  .p1{background:#e8eef7;color:#2b4a7a;} .p2{background:#efe7f3;color:#6a3a7a;}
+  .p3{background:#e7f3ea;color:#2f6a3a;} .p4{background:#f7efe6;color:#8a5a2b;}
+  .steptitle{font-size:17px;font-weight:bold;border-left:4px solid var(--accent);padding-left:10px;margin:0 0 8px;}
+  .stepdesc{font-size:15px;line-height:1.8;background:#fbf8f0;border:1px dashed var(--border);border-radius:8px;padding:12px 14px;margin:6px 0 12px;}
+  .stepdesc b{color:var(--accent);}
+  .layout{flex-direction:column;gap:12px;}
+  .col{min-width:0;}
+  .guas{display:flex;gap:10px;flex-wrap:wrap;}
+  .gua{flex:1 1 46%;min-width:120px;border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;background:#fbf8f0;}
+  .gtitle{font-weight:bold;font-size:14px;margin-bottom:6px;}
+  .gcode,.gtri{font-size:11px;color:var(--muted);margin-top:6px;}
+  .lines{display:flex;flex-direction:column;gap:6px;align-items:center;padding:2px 0;}
+  .line{display:flex;align-items:center;gap:7px;width:100%;justify-content:center;}
+  .ynum{font-size:11px;color:var(--muted);width:14px;text-align:right;}
+  .ybar{height:8px;background:var(--line);border-radius:2px;}
+  .line.yang .ybar{width:100%;}
+  .line.yin{gap:7px;} .line.yin .ybar{width:42%;}
+  .dong .ybar{background:var(--dong);} .dong .ynum{color:var(--dong);font-weight:bold;}
+  .dongtag{color:var(--dong);font-size:11px;margin-left:5px;font-weight:bold;}
+  .empty .ybar{visibility:hidden;}
+  .hl{border:2px solid var(--hl);border-radius:4px;padding:0 3px;}
+  .hlbg{background:#fff3c4;}
+  /* 手机版：关闭重渐变与阴影以省电省 CPU */
+  .gua .lines .line.yang .ybar{background:#1c1c1c;}
+  .gua .lines .line.yin .ybar{background:#2a2a2a;}
+  .gua .lines .line.dong .ybar{background:var(--dong);}
+  .stalkwrap{border:1px solid var(--border);border-radius:10px;padding:10px;background:#fbf8f0;}
+  .stalkbar{display:flex;gap:2px;flex-wrap:nowrap;overflow-x:auto;}
+  .cell{width:11px;height:18px;border-radius:2px;background:#e3dcc8;border:1px solid #cfc6ae;}
+  .cell.left{background:#7fa8d8;} .cell.right{background:#e0a85a;}
+  .cell.hang{background:#b07ad8;} .cell.rem{background:#c9a23a;}
+  .cell.removed{background:#cfc6ae;opacity:.45;}
+  .cell.gone{background:transparent;border-style:dashed;}
+  .stalklegend{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.7;}
+  .legendspan{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin:0 3px 0 10px;border:1px solid #999;}
+  .nums{font-size:13.5px;line-height:1.9;margin-top:10px;}
+  .nums b{color:var(--accent);}
+  .verdict{background:#f3ead6;border-left:5px solid var(--accent);padding:14px 16px;line-height:1.85;font-size:15px;margin:8px 0;}
+  .note{font-size:12px;color:var(--muted);line-height:1.6;}
+  code{background:#efe8d8;padding:1px 5px;border-radius:4px;font-size:12px;}
+  .selfcheck{font-size:12px;margin-top:14px;padding:8px 12px;border-radius:8px;}
+  .selfcheck.ok{background:#e7f3ea;color:#2f6a3a;border:1px solid #bfe0c6;}
+  .selfcheck.bad{background:#f7e7e3;color:#a03b2a;border:1px solid #eec4bb;}
+  .tag{display:inline-block;background:#efe8d8;border:1px solid var(--border);border-radius:12px;padding:1px 8px;font-size:12px;margin-right:6px;}
+  .arrow{font-size:20px;color:var(--accent);align-self:center;}
+
+  /* ===== 卦辞爻辞面板 ===== */
+  .ci-panel{border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:10px 0;background:#fffdf5;}
+  .ci-panel h4{margin:0 0 6px;font-size:15px;color:var(--accent);}
+  .ci-panel .ci-text{font-size:14px;line-height:1.85;color:var(--ink);}
+  .ci-panel .ci-baihua{font-size:13px;color:var(--muted);line-height:1.8;margin-top:6px;}
+  .ci-panel .ci-kw{margin-top:8px;}
+  .ci-panel .ci-kw span{display:inline-block;background:#f0e6d2;border:1px solid var(--border);border-radius:10px;padding:1px 8px;font-size:12px;margin:2px 4px 2px 0;color:#8a5a2b;}
+  .ci-panel .yao-ci{margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);font-size:13px;line-height:1.8;}
+  .ci-panel .yao-ci b{color:var(--dong);}
+
+  /* ===== 解释面板 ===== */
+  .explain-panel{border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:10px 0;background:#fbf8f0;}
+  .explain-panel h4{margin:0 0 6px;font-size:15px;color:var(--tian);}
+  .explain-panel .rule{margin:6px 0;font-size:13.5px;line-height:1.75;}
+  .explain-panel .rule b{color:var(--accent);}
+  .explain-panel .rule.ok{color:var(--ok);} .explain-panel .rule.bad{color:var(--bad);}
+  .explain-panel .tw{color:var(--tian);font-weight:bold;} .explain-panel .di{color:var(--di);font-weight:bold;}
+
+  /* ===== 历史记录 ===== */
+  .history-wrap{max-width:1040px;margin:0 auto 30px;padding:0 12px;}
+  .history-list{display:flex;flex-direction:column;gap:8px;}
+  .history-item{display:flex;gap:8px;align-items:center;border:1px solid var(--border);border-radius:8px;padding:10px 12px;background:var(--card);cursor:pointer;}
+  .history-item:active{background:#efe8d8;}
+  .history-item .h-time{font-size:11px;color:var(--muted);min-width:0;flex-shrink:0;}
+  .history-item .h-q{font-size:13.5px;flex:1;min-width:0;}
+  .history-item .h-gua{font-size:11px;color:var(--accent);min-width:0;text-align:right;flex-shrink:0;}
+  .history-item .h-del{font-size:12px;color:var(--bad);cursor:pointer;border:none;background:none;min-height:var(--tap);padding:0 6px;}
+  .history-empty{font-size:13px;color:var(--muted);text-align:center;padding:16px 0;}
+
+  /* ===== 页签 ===== */
+  .tabs{display:flex;gap:0;justify-content:center;padding:0 8px;margin-top:6px;flex-wrap:wrap;}
+  .tab{font-family:inherit;font-size:14px;padding:10px 12px;cursor:pointer;background:var(--card);color:var(--muted);border:1px solid var(--border);border-bottom:none;border-radius:8px 8px 0 0;margin-right:-1px;min-height:var(--tap);}
+  .tab.active{background:var(--paper);color:var(--accent);font-weight:bold;border-bottom:2px solid var(--paper);position:relative;top:1px;z-index:1;}
+  .tab:active{background:#efe8d8;}
+  .tab-content{display:none;}
+  .tab-content.active{display:block;}
+
+  /* ===== 说明面板 ===== */
+  .explain-wrap{max-width:1040px;margin:0 auto 30px;padding:0 12px;}
+  .explain-block{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px;}
+  .explain-block h3{margin:0 0 10px;font-size:16px;color:var(--accent);border-left:4px solid var(--accent);padding-left:10px;}
+  .explain-block p{font-size:14px;line-height:1.85;margin:8px 0;}
+  .explain-block .good{color:var(--ok);} .explain-block .bad{color:var(--bad);}
+  .explain-block ul{margin:6px 0 6px 4px;padding-left:20px;} .explain-block li{font-size:13.5px;line-height:1.8;}
+  .flow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0;font-size:12.5px;}
+  .flow .step{background:#fbf8f0;border:1px solid var(--border);border-radius:8px;padding:6px 10px;}
+  .flow .arr{color:var(--accent);font-weight:bold;}
+
+  /* ===== 计算模式 ===== */
+  .calc-wrap{max-width:1040px;margin:0 auto 30px;padding:0 12px;}
+  .calc-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;margin:10px 0 12px;}
+  .calc-controls select,.calc-controls input{font-family:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);min-height:var(--tap);}
+  .calc-controls button{font-family:inherit;font-size:14px;padding:10px 14px;cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--border);border-radius:8px;min-height:var(--tap);}
+  .calc-controls button:hover{background:#efe8d8;}
+  .calc-controls button.run{background:var(--accent);color:#fff;border:none;font-weight:bold;}
+  .calc-examples{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px;}
+  .calc-examples button{font-family:inherit;font-size:13px;padding:9px 12px;cursor:pointer;background:#f0e6d2;border:1px solid var(--border);border-radius:8px;min-height:var(--tap);}
+  .calc-src{background:#2c2a26;color:#f6f1e7;border-radius:8px;padding:12px 14px;font-family:"Courier New",monospace;font-size:12px;line-height:1.6;white-space:pre-wrap;overflow-x:auto;margin:10px 0;}
+  .calc-result{font-size:20px;font-weight:bold;color:var(--accent);margin:10px 0;}
+  .calc-trace{font-size:12px;color:var(--muted);background:#fbf8f0;border:1px dashed var(--border);border-radius:8px;padding:10px 12px;max-height:220px;overflow-y:auto;line-height:1.7;}
+  .calc-note{font-size:12.5px;color:var(--muted);margin:8px 0;}
+  .calc-empty{font-size:14px;color:var(--muted);text-align:center;padding:24px 0;}
+
+  /* ===== 梅花易数模式 ===== */
+  .meihua-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;margin:10px 0 12px;}
+  .meihua-controls select,.meihua-controls input{font-family:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--card);min-height:var(--tap);}
+  .meihua-controls button{font-family:inherit;font-size:14px;padding:10px 14px;cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--border);border-radius:8px;min-height:var(--tap);}
+  .meihua-controls button.run{background:var(--accent);color:#fff;border:none;font-weight:bold;}
+  .meihua-cast{border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:#fbf8f0;margin:10px 0;font-size:13px;line-height:1.8;}
+  .meihua-cast b{color:var(--accent);}
+  .meihua-tw{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0;}
+  .meihua-tw .box{flex:1 1 100%;border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--card);}
+  .meihua-tw .box h4{margin:0 0 8px;font-size:15px;}
+  .meihua-tw .box.ti h4{color:var(--tian);} .meihua-tw .box.yong h4{color:var(--di);}
+
+  /* ===== 桌面端（≥768px）恢复双列 ===== */
+  @media (min-width:768px){
+    header{padding:22px 20px 4px;}
+    h1{font-size:25px;}
+    .sub{font-size:12.5px;}
+    .seedbar input{width:150px;}
+    .seedbar input.qinput{width:200px;}
+    main{max-width:1040px;margin:0 auto 40px;padding:0 16px;}
+    .controls button{flex:none;}
+    .layout{flex-direction:row;gap:18px;}
+    .col{flex:1;min-width:280px;}
+    .gua{flex:1;min-width:130px;}
+    .meihua-tw .box{flex:1;min-width:200px;}
+    .tab{padding:10px 22px;font-size:15px;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>易占演示可视化 · 手机版</h1>
+  <div class="sub">「兰台·易机」四值路线 · 大衍成卦 → 卦变 → 爻位判定 → 卦辞爻辞 → 体用解释 → 断语 · 纯 HTML/CSS/JS 单文件。可添加到主屏幕当 App 用。</div>
+</header>
+<div class="tabs">
+  <button class="tab active" onclick="showTab('yizhan')">易占</button>
+  <button class="tab" onclick="showTab('meihua')">梅花易数</button>
+  <button class="tab" onclick="showTab('history')">历史记录</button>
+  <button class="tab" onclick="showTab('explain')">说明</button>
+  <button class="tab" onclick="showTab('calc')">计算</button>
+</div>
+
+<!-- ==================== 页签1 · 易占 ==================== -->
+<div id="tab-yizhan" class="tab-content active">
+<div class="seedbar">
+  <label>占问种子</label>
+  <input id="seed" type="number" value="20261299" min="0" max="999999999" inputmode="numeric">
+  <label>占问问题</label>
+  <input id="question" class="qinput" type="text" value="本月财运" placeholder="如 本月财运 / 工作调动 / 出行平安 / 考试成绩" autocomplete="off">
+  <button onclick="go()">起卦</button>
+  <button class="qbtn" onclick="quickQuestion('本月财运',20261299)">本月财运</button>
+  <button class="qbtn" onclick="quickQuestion('工作调动',20261217)">工作调动</button>
+  <button class="qbtn" onclick="quickQuestion('出行平安',20261234)">出行平安</button>
+  <button class="qbtn" onclick="quickQuestion('考试成绩',20261258)">考试成绩</button>
+  <button onclick="quick(20261299)">20261299</button>
+  <button onclick="quick(20261201)">20261201</button>
+  <button onclick="quick(20261217)">20261217</button>
+  <button onclick="quick(20261234)">20261234</button>
+  <button onclick="quick(20261258)">20261258</button>
+</div>
+<main>
+  <div class="controls">
+    <button class="sec" onclick="prev()">⏮ 上一步</button>
+    <button onclick="next()">下一步 ▶</button>
+    <button class="sec" id="autoBtn" onclick="toggleAuto()">▶ 自动播放</button>
+    <label class="stepno">速度</label>
+    <input id="speed" type="range" min="200" max="2000" step="100" value="900">
+    <span class="stepno" id="stepno"></span>
+    <button class="sec" onclick="reset()">⟲ 重置</button>
+  </div>
+  <section class="panel" id="panel">
+    <div id="qBanner" class="qbanner"></div>
+    <div id="phaseBadge" class="phasebadge p1">阶段 1</div>
+    <h2 class="steptitle" id="stepTitle">准备</h2>
+    <div class="stepdesc" id="stepDesc">输入种子后点「起卦」，再点「下一步」逐步看机器怎么算。</div>
+    <div class="layout">
+      <div class="col" id="visual"></div>
+      <div class="col" id="numbers"></div>
+    </div>
+    <div id="extraPanel"></div>
+    <div class="note" id="footerNote"></div>
+  </section>
+  <div class="selfcheck" id="selfcheck"></div>
+</main>
+</div><!-- /tab-yizhan -->
+
+<!-- ==================== 页签2 · 梅花易数 ==================== -->
+<div id="tab-meihua" class="tab-content">
+<div class="meihua-controls">
+  <label>起卦方式</label>
+  <select id="mhMode">
+    <option value="number">数字起卦（两组数字）</option>
+    <option value="time">时间起卦（年+月+日 / 时）</option>
+  </select>
+  <label id="mhNum1Label">上卦数</label>
+  <input id="mhNum1" type="number" value="8" min="0" max="999" inputmode="numeric">
+  <label id="mhNum2Label">下卦数</label>
+  <input id="mhNum2" type="number" value="3" min="0" max="999" inputmode="numeric">
+  <label>占问问题</label>
+  <input id="mhQuestion" class="qinput" type="text" value="本月财运" placeholder="如 本月财运" autocomplete="off">
+  <button class="run" onclick="goMeihua()">起卦</button>
+  <button onclick="mhExample('number')">示例：8 / 3</button>
+  <button onclick="mhExample('time')">示例：时间起卦</button>
+</div>
+<main>
+  <section class="panel" id="mhPanel">
+    <div id="mhBanner" class="qbanner"></div>
+    <div id="mhCast" class="meihua-cast">选起卦方式、输入数字或用「示例」，点「起卦」看梅花易数体用断卦。</div>
+    <div id="mhResult"></div>
+  </section>
+  <div class="selfcheck" id="mhSelfcheck"></div>
+</main>
+</div><!-- /tab-meihua -->
+
+<!-- ==================== 页签3 · 历史记录 ==================== -->
+<div id="tab-history" class="tab-content">
+<div class="history-wrap">
+  <section class="panel">
+    <h2 class="steptitle">历史记录 · 本次会话的占问列表（可回看）</h2>
+    <div class="note">完整保存占卜历史，随时回顾查看过往卦象与解读。点击任一条可回看其完整结果。</div>
+    <div id="historyList" class="history-list"></div>
+  </section>
+</div>
+</div><!-- /tab-history -->
+
+<!-- ==================== 页签4 · 说明 ==================== -->
+<div id="tab-explain" class="tab-content">
+<div class="explain-wrap">
+  <div class="explain-block">
+    <h3>「占问种子」（seed）是什么</h3>
+    <p>「占问种子」是这台机器起卦的<b>随机源</b>——它决定这卦怎么起、每一爻怎么变。</p>
+    <p>它<b>不是问题</b>。你要问的事情，在旁边的「占问问题」框里输入。</p>
+    <p>简单说：seed 是「摇卦」的随机起点，问题才是「你问的事」。同一个 seed 永远起出同一卦；换 seed 就换卦。</p>
+  </div>
+  <div class="explain-block">
+    <h3>能问什么</h3>
+    <p><span class="good">能问</span>事情类问题，比如：</p>
+    <ul>
+      <li>本月财运 / 投资盈亏</li>
+      <li>工作调动 / 升职前景</li>
+      <li>出行平安 / 远行顺利否</li>
+      <li>考试成绩 / 升学录取</li>
+    </ul>
+    <p>机器流程（大衍成卦 → 卦变 → 爻位判定 → 卦辞爻辞 → 体用解释 → 断语）：</p>
+    <div class="flow">
+      <span class="step">大衍成卦</span><span class="arr">→</span>
+      <span class="step">卦变（错/综/互/变）</span><span class="arr">→</span>
+      <span class="step">爻位判定（当位/应/中正）</span><span class="arr">→</span>
+      <span class="step">卦辞爻辞 + 体用解释</span><span class="arr">→</span>
+      <span class="step">断语</span>
+    </div>
+  </div>
+  <div class="explain-block">
+    <h3>不能问什么</h3>
+    <p><span class="bad">不能问</span>具体算术，比如「1+2+?」「3×7=?」「fib(10)=?」这类——</p>
+    <p>易占流程按<b>卦象</b>断吉凶，<b>不会算数</b>。要算数，请切到上面的「<b>计算</b>」页签。</p>
+  </div>
+  <div class="explain-block">
+    <h3>这台机器怎么用易经算一件事</h3>
+    <p>1. 输入 <b>seed</b>（随机源）和<b>问题</b>，点「起卦」。</p>
+    <p>2. 机器用<b>大衍筮法</b>从 seed 推出六爻（初爻在下，逐爻取阴阳与老动）。</p>
+    <p>3. 逐步执行：看清每一爻怎么取蓍草、卦怎么变（错/综/互/变）、爻位怎么判（当位/应/中正）。</p>
+    <p>4. 查看<b>卦辞爻辞</b>（本卦/之卦卦辞 + 动爻爻辞）与<b>体用解释</b>（动爻所在经卦为用、另一为体）。</p>
+    <p>5. 最后给出<b>断语</b>：凶 / 中平 / 吉 / 大吉，或静卦「守成为本」。</p>
+    <p class="note">说明：本演示为教学可视化，算法与 <code>demo.py</code> 同口径（LCG 1103515245/12345、16 位；大衍简化为分二 left=clamp((r+1)mod64,1,n−1)）。卦辞爻辞为《周易》经文简化表（卦辞完整、爻辞占位可扩展）。</p>
+  </div>
+</div>
+</div><!-- /tab-explain -->
+
+<!-- ==================== 页签5 · 计算 ==================== -->
+<div id="tab-calc" class="tab-content">
+<div class="calc-wrap">
+  <section class="panel">
+    <h2 class="steptitle">计算模式 · 易语程序（不是易占）</h2>
+    <div class="stepdesc">这是<b>计算应用</b>（易语程序），不是易占。选一个计算任务、输入 n，点「运行」看易语源码与上机结果。</div>
+    <div class="calc-controls">
+      <select id="calcTask">
+        <option value="factorial">阶乘 n!</option>
+        <option value="fib">斐波那契 fib(n)</option>
+        <option value="squareSum">平方和 1²+…+n²</option>
+        <option value="addition">简单加法 1+2+…+n</option>
+      </select>
+      <label>n =</label>
+      <input id="calcN" type="number" value="4" min="1" max="63" inputmode="numeric" style="width:90px;">
+      <button class="run" onclick="runCalc()">运行</button>
+    </div>
+    <div class="calc-examples">
+      <button onclick="calcExample('factorial',4)">阶乘 4! = 24</button>
+      <button onclick="calcExample('fib',10)">斐波那契 fib(10) = 55</button>
+      <button onclick="calcExample('squareSum',5)">平方和 1..5² = 55</button>
+      <button onclick="calcExample('addition',10)">加法 1..10 = 55</button>
+    </div>
+    <div id="calcOut">
+      <div class="calc-empty">选任务、输入 n、点「运行」查看易语源码与结果。</div>
+    </div>
+  </section>
+  <div class="selfcheck" id="calcSelfcheck"></div>
+</div>
+</div><!-- /tab-calc -->
+
+<script>
+  var TRIGRAM={0:"坤",1:"艮",2:"坎",3:"巽",4:"震",5:"离",6:"兑",7:"乾"};
+  var SX=["太阴","少阳","少阴","太阳"];        // v=0..3
+  var SX_LAO=["老阴","少阳","少阴","老阳"];
+  var LAO=[1,0,0,1];                             // 动={0,3}
+  var POS=["初","二","三","四","五","上"];
+  var GOLDEN={
+    20261201:{v6:[1,2,2,1,1,2],ben:38,dong:[],zhi:38,cuo:25,zong:25,hu:11,dw:4,ying:1,zz:true,score:2,verdict:"静卦贞定，守成为本"},
+    20261217:{v6:[1,1,2,3,1,1],ben:55,dong:[3],zhi:51,cuo:8,zong:59,hu:43,dw:2,ying:1,zz:false,score:0,verdict:"凶"},
+    20261234:{v6:[1,0,1,1,2,1],ben:45,dong:[1],zhi:61,cuo:18,zong:45,hu:30,dw:3,ying:0,zz:false,score:0,verdict:"凶"},
+    20261258:{v6:[2,0,1,0,2,1],ben:9,dong:[1,3],zhi:29,cuo:54,zong:36,hu:20,dw:3,ying:0,zz:false,score:0,verdict:"凶"},
+    20261299:{v6:[0,2,1,2,1,2],ben:10,dong:[0],zhi:42,cuo:53,zong:20,hu:21,dw:5,ying:2,zz:true,score:3,verdict:"大吉"}
+  };
+
+  var GUA_CI = {
+    1:"乾：元，亨，利，贞。",2:"坤：元，亨，利牝马之贞。君子有攸往，先迷后得主，安贞吉。",
+    3:"屯：元，亨，利，贞。勿用，有攸往，利建侯。",4:"蒙：亨。匪我求童蒙，童蒙求我。初筮告，再三渎，渎则不告。利贞。",
+    5:"需：有孚，光亨，贞吉。利涉大川。",6:"讼：有孚，窒惕，中吉，终凶。利见大人，不利涉大川。",
+    7:"师：贞，丈人吉，无咎。",8:"比：吉。原筮，元永贞，无咎。不宁方来，后夫凶。",
+    9:"小畜：亨。密云不雨，自我西郊。",10:"履：履虎尾，不咥人，亨。",
+    11:"泰：小往大来，吉亨。",12:"否：否之匪人，不利君子贞，大往小来。",
+    13:"同人：同人于野，亨。利涉大川，利君子贞。",14:"大有：元亨。",
+    15:"谦：亨，君子有终。",16:"豫：利建侯行师。",
+    17:"随：元亨利贞，无咎。",18:"蛊：元亨，利涉大川。先甲三日，后甲三日。",
+    19:"临：元，亨，利贞。至于八月有凶。",20:"观：盥而不荐，有孚顒若。",
+    21:"噬嗑：亨。利用狱。",22:"贲：亨。小利有攸往。",
+    23:"剥：不利有攸往。",24:"复：亨。出入无疾，朋来无咎。反复其道，七日来复，利有攸往。",
+    25:"无妄：元，亨，利贞。其匪正有眚，不利有攸往。",26:"大畜：利贞，不家食吉，利涉大川。",
+    27:"颐：贞吉。观颐，自求口实。",28:"大过：栋桡，利有攸往，亨。",
+    29:"坎：习坎，有孚，维心亨，行有尚。",30:"离：利贞，亨。畜牝牛，吉。",
+    31:"咸：亨，利贞，取女吉。",32:"恒：亨，无咎，利贞，利有攸往。",
+    33:"遁：亨，小利贞。",34:"大壮：利贞。",
+    35:"晋：康侯用锡马蕃庶，昼日三接。",36:"明夷：利艰贞。",
+    37:"家人：利女贞。",38:"睽：小事吉。",
+    39:"蹇：利西南，不利东北。利见大人，贞吉。",40:"解：利西南。无所往，其来复吉。有攸往，夙吉。",
+    41:"损：有孚，元吉，无咎，可贞，利有攸往。",42:"益：利有攸往，利涉大川。",
+    43:"夬：扬于王庭，孚号有厉。告自邑，不利即戎，利有攸往。",44:"姤：女壮，勿用取女。",
+    45:"萃：亨。王假有庙，利见大人，亨，利贞。",46:"升：元亨，用见大人，勿恤，南征吉。",
+    47:"困：亨，贞，大人吉，无咎，有言不信。",48:"井：改邑不改井，无丧无得，往来井井。",
+    49:"革：巳日乃孚，元亨利贞，悔亡。",50:"鼎：元吉，亨。",
+    51:"震：亨。震来虩虩，笑言哑哑。",52:"艮：其背不获身，行其庭不见其人，无咎。",
+    53:"渐：女归吉，利贞。",54:"归妹：征凶，无攸利。",
+    55:"丰：亨，王假之，勿忧，宜日中。",56:"旅：小亨，旅贞吉。",
+    57:"巽：小亨，利有攸往，利见大人。",58:"兑：亨，利贞。",
+    59:"涣：亨。王假有庙，利涉大害，利贞。",60:"节：亨。苦节不可贞。",
+    61:"中孚：豚鱼吉，利涉大川，利贞。",62:"小过：亨，利贞，可小事不可大事。",
+    63:"既济：亨，小利贞，初吉终乱。",64:"未济：亨。小狐汔济，濡其尾，无攸利。"
+  };
+  function guaName(code){ return "上"+TRIGRAM[code%8]+"下"+TRIGRAM[Math.floor(code/8)]; }
+  function guaFullName(code){ return guaName(code)+"（"+code+"）"; }
+  function guaCi(code){ return GUA_CI[code+1]; }
+  var GUA_KW = {
+    1:"刚健 进取 创造 领导",2:"柔顺 包容 承载 母性",3:"初生 困难 建立 基础",4:"蒙昧 启蒙 求教",
+    5:"等待 蓄养 险陷",6:"争讼 纠纷 戒惕",7:"兴师 众聚 纪律",8:"亲附 团结 辅佐",
+    9:"小蓄 密云 待雨",10:"谨慎 踩虎尾 履礼",11:"通泰 和谐 上下交",12:"闭塞 不通 俭德",
+    13:"同仁 志同道合",14:"大获 所有 满盈",15:"谦虚 退让 有终",16:"安乐 顺动 建侯",
+    17:"随顺 择善",18:"整治 饬旧 除弊",19:"监临 盛长 八月凶",20:"观仰 省视 风行",
+    21:"咬合 除间 用狱",22:"文饰 修饰 小利",23:"剥落 阴盛 消息",24:"复归 一阳 来复",
+    25:"无妄 合正 守常",26:"大蓄 蓄德 养贤",27:"颐养 谨慎 求食",28:"大过 太过 栋桡",
+    29:"重险 习坎 诚信",30:"明丽 附丽 畜牛",31:"交感 相应 咸速",32:"恒久 守恒 长久",
+    33:"退避 遁隐 小利",34:"大壮 刚盛 利贞",35:"晋升 顺明 康侯",36:"明夷 光明受伤 艰贞",
+    37:"家人 齐家 女正",38:"睽违 乖离 小事",39:"蹇难 险难 利西南",40:"解脱 赦过 夙吉",
+    41:"减损 损下益上",42:"增益 损上益下",43:"决去 刚决 扬庭",44:"遇合 女壮 勿娶",
+    45:"聚集 萃聚 王庙",46:"上升 进而顺 南征",47:"困穷 泽无水 守正",48:"井养 泉源 往来",
+    49:"革故 巳日 悔亡",50:"鼎新 鼎器 元吉",51:"震动 警惧 笑言",52:"艮止 适可 无咎",
+    53:"渐进 女归 循序",54:"归妹 少女 征凶",55:"丰大 丰盈 宜日中",56:"旅行 羁旅 小亨",
+    57:"巽入 谦逊 小亨",58:"兑说 喜悦 亨",59:"涣散 风行 济险",60:"节制 苦节 不可贞",
+    61:"中孚 诚信 豚鱼",62:"小过 小事 飞鸟",63:"既济 事已成 初吉终乱",64:"未济 事未成 濡尾"
+  };
+  function guaKw(code){ return GUA_KW[code+1]||""; }
+  function yaoCi(code, pos, yang){
+    var head = (yang?"九":"六")+POS[pos];
+    return head+"（"+(yang?"阳":"阴")+"爻）— 爻辞占位：动爻之辞见《周易》本卦第"+(pos+1)+"爻，经文可扩展。";
+  }
+
+  function lcg(s){ return (Math.imul(s,1103515245)+12345)&0xFFFF; }
+  function bits6(code){ var b=[]; for(var k=5;k>=0;k--) b.push((code>>k)&1); return b; }
+  function fromBits6(bs){ var n=0; for(var i=0;i<6;i++) n=(n<<1)|bs[i]; return n; }
+  function zongC(x){ return fromBits6(bits6(x).slice().reverse()); }
+  function huC(x){ var b=bits6(x); var lower=b[1]*4+b[2]*2+b[3], upper=b[2]*4+b[3]*2+b[4]; return 8*lower+upper; }
+  function dangwei(b){ var s=0; for(var i=0;i<6;i++) if(b[i]===(i%2===0?1:0)) s++; return s; }
+  function ying(b){ var s=0; for(var i=0;i<3;i++) if(b[i]!==b[i+3]) s++; return s; }
+  function zhongzheng(b){ return b[1]===0 && b[4]===1; }
+  function allChanged(){ return [0,1,2,3,4,5]; }
+  function litUpto(n){ var a=[]; for(var i=0;i<n;i++) a.push(i); return a; }
+  function countDW(b,upto){ var s=0; for(var i=0;i<upto;i++) if(b[i]===(i%2===0?1:0)) s++; return s; }
+
+  function compute(seed){
+    seed=seed|0;
+    var v6=[];
+    for(var i=0;i<6;i++){
+      var s=seed;
+      for(var j=0;j<3*i;j++) s=lcg(s);
+      var n=49;
+      for(var k=0;k<3;k++){
+        var r=s&63; s=lcg(s);
+        var left=(r+1)%64; if(left==0)left=1; if(left>n-1)left=n-1;
+        var rr=(n-left)-1;
+        var gua=1+(left%4||4)+(rr%4||4);
+        n-=gua;
+      }
+      v6.push(Math.floor(n/4)-6);
+    }
+    var ben=0,mask=0;
+    for(var i=0;i<6;i++){ ben=(ben<<1)|(v6[i]&1); mask=(mask<<1)|(LAO[v6[i]]); }
+    var zhi=ben^mask;
+    var b=bits6(ben);
+    var dong=[]; for(var i=0;i<6;i++) if((mask>>(5-i))&1) dong.push(i);
+    return {seed:seed,v6:v6,ben:ben,mask:mask,zhi:zhi,cuo:63-ben,zong:zongC(ben),hu:huC(ben),
+            b:b,dw:dangwei(b),ying:ying(b),zz:zhongzheng(b),dong:dong};
+  }
+  function computeFull(seed){
+    var r=compute(seed);
+    r.score=(r.dw>=4?1:0)+(r.ying>=2?1:0)+(r.zz?1:0);
+    r.verdict = r.dong.length===0 ? "静卦贞定，守成为本" : ["凶","中平","吉","大吉"][r.score];
+    return r;
+  }
+
+  function tiyong(r){
+    var b=r.b;
+    var lower=bits3(b,0), upper=bits3(b,3);
+    var dongLow=r.dong.some(function(i){return i<3;});
+    var dongUp=r.dong.some(function(i){return i>=3;});
+    var tiCode, yongCode, tiName, yongName, note;
+    if(dongLow && !dongUp){ tiCode=upper; yongCode=lower; tiName="上卦"; yongName="下卦"; note="下卦有动爻为用，上卦无动为体。"; }
+    else if(dongUp && !dongLow){ tiCode=lower; yongCode=upper; tiName="下卦"; yongName="上卦"; note="上卦有动爻为用，下卦无动为体。"; }
+    else if(!dongLow && !dongUp){ tiCode=lower; yongCode=upper; tiName="下卦"; yongName="上卦"; note="静卦无动爻，以体用之常理论之（上下二卦皆静）。"; }
+    else { tiCode=lower; yongCode=upper; tiName="下卦"; yongName="上卦"; note="动爻跨上下二卦，体用难分，以本卦整体论之。"; }
+    return {tiCode:tiCode,yongCode:yongCode,tiName:tiName,yongName:yongName,note:note};
+  }
+  function bits3(b,off){ return [b[off],b[off+1],b[off+2]]; }
+
+  function verdictForQuestion(question, r){
+    var base = r.verdict, q = (question||"").trim() || "占问";
+    var kw = [
+      {key:["财","钱","收入","利"], dom:"财运"},
+      {key:["工作","事业","调动","升职","职位"], dom:"工作"},
+      {key:["出行","平安","旅行","远行"], dom:"出行"},
+      {key:["考试","成绩","学业","升学"], dom:"学业"}
+    ];
+    var dom = "所问之事";
+    for(var i=0;i<kw.length;i++){ for(var j=0;j<kw[i].key.length;j++){ if(q.indexOf(kw[i].key[j])>=0){ dom=kw[i].dom; break; } } if(dom!=="所问之事") break; }
+    var adv = {
+      "大吉": dom+"大吉大利，向好可期，宜把握时机、主动进取。",
+      "吉": dom+"有起色，宜稳步推进。",
+      "中平": dom+"平常，宜守不宜急。",
+      "凶": dom+"有阻，宜谨慎守成、不宜冒进。",
+      "静卦贞定，守成为本": dom+"宜守成为本，静待时机。"
+    }[base] || dom+"宜审时度势。";
+    return "问"+q+"：本卦 "+guaFullName(r.ben)+" → 之卦 "+guaFullName(r.zhi)+"，当位 "+r.dw+"/6、有应 "+r.ying+"/3、中正 "+(r.zz?"具":"未具")+"，评 "+r.score+" 分，断："+base+"。"+adv;
+  }
+
+  function buildSteps(r, question){
+    var seed=r.seed, v6=r.v6, steps=[], q=(question||"").trim()||"占问";
+    for(var i=0;i<6;i++){
+      var head = (i===0) ? ("问："+q+"（seed "+seed+"）。") : "";
+      steps.push({phase:1,kind:"yao_start",title:"阶段1 · 大衍成卦",
+        desc:head+"第"+(i+1)+"爻：手里 49 根蓍草，开始「三变」取这一爻的阴阳（初爻在下，先占初爻）。",
+        data:{i:i,n:49,lit:litUpto(i)}});
+      var s=seed; for(var j=0;j<3*i;j++) s=lcg(s);
+      var n=49;
+      for(var k=0;k<3;k++){
+        var r0=s&63; s=lcg(s);
+        var left=(r0+1)%64; if(left==0)left=1; if(left>n-1)left=n-1;
+        var right=n-left;
+        steps.push({phase:1,kind:"fen",title:"阶段1 · 大衍成卦",
+          desc:"第"+(i+1)+"爻 · 第"+(k+1)+"变【分二】：把 <b>"+n+"</b> 根分成左堆 <b>"+left+"</b>、右堆 <b>"+right+"</b>。",
+          data:{i:i,k:k,n:n,left:left,right:right,lit:litUpto(i)}});
+        var rr=right-1;
+        steps.push({phase:1,kind:"gua1",title:"阶段1 · 大衍成卦",
+          desc:"【挂一】：从右堆取 1 根挂起，右堆剩 <b>"+rr+"</b> 根。",
+          data:{i:i,k:k,n:n,left:left,right:right,rr:rr,lit:litUpto(i)}});
+        var lrem=left%4||4, rrem=rr%4||4;
+        steps.push({phase:1,kind:"she4",title:"阶段1 · 大衍成卦",
+          desc:"【揲四】：左堆 "+left+" ÷4 余 <b>"+lrem+"</b>；右堆 "+rr+" ￷4 余 <b>"+rrem+"</b>。",
+          data:{i:i,k:k,left:left,rr:rr,lrem:lrem,rrem:rrem,lit:litUpto(i)}});
+        var gua=1+lrem+rrem, prevN=n; n-=gua;
+        steps.push({phase:1,kind:"guiqi",title:"阶段1 · 大衍成卦",
+          desc:"【归奇】：去掉 1(挂)+"+lrem+"+"+rrem+" = <b>"+gua+"</b> 根，剩 <b>"+n+"</b> 根。",
+          data:{i:i,k:k,gua:gua,n:n,prevN:prevN,lit:litUpto(i)}});
+      }
+      var six=Math.floor(n/4), v=six-6;
+      steps.push({phase:1,kind:"yao_done",title:"阶段1 · 大衍成卦",
+        desc:"第"+(i+1)+"爻：三变得策 <b>"+six+"</b>（÷4），四象 v="+v+"（"+SX[v]+"）→ "+(v&1?"阳":"阴")+"，"+(LAO[v]?"老发动":"静爻")+"。这条爻 "+(v&1?"—":"--")+" 点亮。",
+        data:{i:i,six:six,v:v,lit:litUpto(i+1)}});
+    }
+    steps.push({phase:1,kind:"ben_done",title:"阶段1 · 大衍成卦",
+      desc:"六爻成卦：本卦 <b>"+r.ben+"</b> "+guaFullName(r.ben)+"，动爻 "+(r.dong.length?r.dong.map(function(x){return x+1;}).join("、"):"无")+"。",
+      data:{lit:6}});
+
+    var ops=[
+      {name:"错",code:r.cuo,changed:allChanged(),desc:"错卦：六爻阴阳全反（"+r.ben+" → "+r.cuo+"）。"},
+      {name:"综",code:r.zong,changed:allChanged(),desc:"综卦：六爻上下倒序（"+r.ben+" → "+r.zong+"）。"},
+      {name:"互",code:r.hu,changed:[1,2,3,4],desc:"互卦：取二三四爻为下卦、三四五爻为上卦（"+r.ben+" → "+r.hu+"）。"},
+      {name:"变",code:r.zhi,changed:r.dong.slice(),desc:"变卦：动爻阴阳互变（"+r.ben+" → "+r.zhi+"）。"}
+    ];
+    ops.forEach(function(op){
+      steps.push({phase:2,kind:"guabian",title:"阶段2 · 卦变",
+        desc:"针对"+q+"，"+op.desc, data:{from:r.ben,to:op.code,op:op.name,changed:op.changed}});
+    });
+
+    var b=r.b;
+    for(var i=0;i<6;i++){
+      var yang=b[i], dwOK=yang===(i%2===0?1:0);
+      steps.push({phase:3,kind:"dangwei",title:"阶段3 · 爻位判定",
+        desc:"针对"+q+"，第"+(i+1)+"爻："+(yang?"阳":"阴")+"居"+(i%2===0?"阳位":"阴位")+" → "+(dwOK?"当位 ✓":"不当位 ✗")+"。当位累计 "+countDW(b,i+1)+"/6。",
+        data:{i:i,changed:[i],rule:"当位",dwOK:dwOK}});
+    }
+    [[0,3],[1,4],[2,5]].forEach(function(p){
+      var ok=b[p[0]]!==b[p[1]];
+      steps.push({phase:3,kind:"ying",title:"阶段3 · 爻位判定",
+        desc:"针对"+q+"，应："+POS[p[0]]+"与"+POS[p[1]]+" "+((b[p[0]]?"阳":"阴"))+"/"+((b[p[1]]?"阳":"阴"))+" → "+(ok?"有应 ✓":"无应 ✗")+"。",
+        data:{changed:p,rule:"应",ok:ok}});
+    });
+    steps.push({phase:3,kind:"zhongzheng",title:"阶段3 · 爻位判定",
+      desc:"针对"+q+"，中正：二爻"+(b[1]?"阳":"阴")+"、五爻"+(b[4]?"阳":"阴")+" → "+(r.zz?"中正具 ✓":"未具 ✗")+"。",
+      data:{changed:[1,4],rule:"中正",zz:r.zz}});
+    steps.push({phase:3,kind:"yaowei_sum",title:"阶段3 · 爻位判定",
+      desc:"针对"+q+"，爻位汇总：当位 <b>"+r.dw+"</b>/6，有应 <b>"+r.ying+"</b>/3，中正 "+(r.zz?"具":"未具")+"。下方并展示本卦卦辞爻辞与体用解释。",
+      data:{}});
+
+    steps.push({phase:4,kind:"score",title:"阶段4 · 断语",
+      desc:"评分：当位"+(r.dw>=4?"✓":"✗")+" + 有应"+(r.ying>=2?"✓":"✗")+" + 中正"+(r.zz?"✓":"✗")+" = <b>"+r.score+"</b> 分。",
+      data:{score:r.score}});
+    steps.push({phase:4,kind:"verdict",title:"阶段4 · 断语",
+      desc:verdictForQuestion(q, r), data:{verdict:r.verdict}});
+    return steps;
+  }
+
+  function lineHTML(pos, yang, v, opts){
+    opts=opts||{};
+    var lit=opts.lit!==undefined ? opts.lit : true;
+    var dong=opts.dong, hl=opts.hl;
+    var cls="line "+(yang?"yang":"yin")+((dong)?" dong":"")+(lit?"":" empty");
+    var bars = yang ? '<span class="ybar"></span>' : '<span class="ybar"></span><span class="ybar"></span>';
+    var hlcls = hl ? ' class="hl"' : '';
+    var tag = (dong && lit) ? '<span class="dongtag">动</span>' : '';
+    var vlab = (v!==undefined && lit) ? '<span class="ynum" style="width:auto;margin-left:6px;font-size:11px;">'+v+'</span>' : '';
+    return '<div class="'+cls+'"'+hlcls+'><span class="ynum">'+POS[pos]+'</span>'+bars+tag+vlab+'</div>';
+  }
+  function guaHTML(code, opts){
+    opts=opts||{};
+    var b=bits6(code);
+    var dongSet={}; (opts.dong||[]).forEach(function(i){dongSet[i]=1;});
+    var hlSet={}; (opts.hl||[]).forEach(function(i){hlSet[i]=1;});
+    var rows="";
+    for(var idx=5;idx>=0;idx--){
+      var pos=5-idx;
+      rows+=lineHTML(pos, b[pos], undefined, {lit:true, dong:dongSet[pos], hl:hlSet[pos]});
+    }
+    return '<div class="gua"><div class="gtitle">'+opts.title+'</div><div class="lines">'+rows+'</div>'+
+           '<div class="gcode">'+code+' · '+guaFullName(code)+'</div></div>';
+  }
+
+  function renderStalks(step){
+    var d=step.data, n=(d.n!==undefined?d.n:49), kind=step.kind;
+    var states=[]; for(var c=0;c<49;c++) states.push(c<n?"keep":"gone");
+    if(kind==="fen"){
+      for(var c=0;c<d.left;c++) states[c]="left";
+      for(var c=d.left;c<n;c++) states[c]="right";
+    } else if(kind==="gua1"){
+      for(var c=0;c<d.left;c++) states[c]="left";
+      for(var c=d.left;c<n-1;c++) states[c]="right";
+      states[n-1]="hang";
+    } else if(kind==="she4"){
+      for(var c=0;c<d.left;c++) states[c]="left";
+      for(var c=d.left;c<n-1;c++) states[c]="right";
+      states[n-1]="hang";
+      for(var c=d.left-d.lrem;c<d.left;c++) states[c]="rem";
+      for(var c=n-1-d.rrem;c<n-1;c++) states[c]="rem";
+    } else if(kind==="guiqi"){
+      var pn=d.prevN, g=d.gua;
+      for(var c=0;c<pn;c++) states[c]="keep";
+      for(var c=pn-g;c<pn;c++) states[c]="removed";
+      for(var c=pn;c<49;c++) states[c]="gone";
+    }
+    var html='<div class="stalkwrap"><div class="stalkbar">';
+    for(var c=0;c<49;c++) html+='<div class="cell '+states[c]+'"></div>';
+    html+='</div><div class="stalklegend">'+
+      '<span class="legendspan" style="background:#7fa8d8;"></span>左堆 '+
+      '<span class="legendspan" style="background:#e0a85a;"></span>右堆 '+
+      '<span class="legendspan" style="background:#b07ad8;"></span>挂一 '+
+      '<span class="legendspan" style="background:#c9a23a;"></span>揲四余 '+
+      '<span class="legendspan" style="background:#cfc6ae;opacity:.45;"></span>归奇去 '+
+      '<span class="legendspan" style="background:transparent;border-style:dashed;"></span>已没<br>'+
+      '当前手里 <b>'+n+'</b> 根蓍草（49 根中）</div></div>';
+    return html;
+  }
+
+  function renderChengua(r, lit){
+    var rows="";
+    for(var idx=5;idx>=0;idx--){
+      var pos=5-idx;
+      if(pos<lit){
+        var v=r.v6[pos], yang=v&1, dong=LAO[v];
+        rows+=lineHTML(pos, yang, v, {lit:true, dong:dong});
+      } else {
+        rows+='<div class="line empty"><span class="ynum">'+POS[pos]+'</span><span class="ybar"></span></div>';
+      }
+    }
+    return '<div class="gua"><div class="gtitle">成卦进度（'+lit+'/6 爻）</div><div class="lines">'+rows+'</div>'+
+           '<div class="gcode">本卦 '+r.ben+' '+guaFullName(r.ben)+'</div></div>';
+  }
+
+  function ciPanelHTML(r){
+    var benName=guaFullName(r.ben), zhiName=guaFullName(r.zhi);
+    var html='<div class="ci-panel"><h4>本卦 '+benName+' 卦辞</h4>'+
+      '<div class="ci-text">'+guaCi(r.ben)+'</div>'+
+      '<div class="ci-baihua">卦义：本卦为当前状态之象。'+(r.dong.length?"动爻发动，事有变迁。":"静卦无动爻，事态稳定。")+'</div>'+
+      '<div class="ci-kw">关键词：<span>'+guaKw(r.ben)+'</span></div>';
+    if(r.dong.length){
+      html+='<div class="yao-ci"><b>动爻爻辞：</b><br>';
+      r.dong.forEach(function(i){
+        var yang=r.b[i]===1;
+        html+=yaoCi(r.ben,i,yang)+'<br>';
+      });
+      html+='</div>';
+    }
+    html+='<div class="yao-ci" style="border-top:1px dashed var(--border);margin-top:8px;padding-top:8px;"><b>之卦 '+zhiName+' 卦辞</b>：'+guaCi(r.zhi)+'</div>';
+    html+='<div class="ci-kw">之卦关键词：<span>'+guaKw(r.zhi)+'</span></div></div>';
+    return html;
+  }
+
+  function tiyongPanelHTML(r){
+    var t=tiyong(r);
+    var html='<div class="explain-panel"><h4>体用解释（梅花易数）</h4>'+
+      '<div class="rule">'+t.note+'</div>'+
+      '<div class="rule"><span class="tw">体卦（我/主体）：</span>'+t.tiName+' = '+guaFullName(t.tiCode)+'（'+guaCi(t.tiCode)+'）</div>'+
+      '<div class="rule"><span class="di">用卦（事/客体）：</span>'+t.yongName+' = '+guaFullName(t.yongCode)+'（'+guaCi(t.yongCode)+'）</div>'+
+      '<div class="rule">吉凶权重：用卦最紧 &gt; 互卦次之 &gt; 变卦再次之。体用生克比和定吉凶倾向。</div></div>';
+    return html;
+  }
+
+  function render(){
+    var st=STEPS[curStep], r=RESULT;
+    document.getElementById("qBanner").innerHTML="问：<b>"+QUESTION+"</b>（seed "+r.seed+"）—— 这台机器在回答这个问题";
+    document.getElementById("phaseBadge").className="phasebadge p"+st.phase;
+    document.getElementById("phaseBadge").textContent="阶段 "+st.phase+(st.phase===1?" · 大衍成卦":st.phase===2?" · 卦变":st.phase===3?" · 爻位/卦辞/体用":" · 断语");
+    document.getElementById("stepTitle").textContent=st.title;
+    document.getElementById("stepDesc").innerHTML=st.desc;
+    document.getElementById("stepno").textContent="第 "+(curStep+1)+" / "+STEPS.length+" 步";
+    var visual="", numbers="", extra="";
+    if(st.phase===1){
+      visual=renderStalks(st)+renderChengua(r, st.data.lit.length);
+      numbers='<div class="nums">第 '+(st.data.i+1)+' 爻 · 第 '+(st.data.k!==undefined?(st.data.k+1):"-")+' 变<br>'+
+              '当前策数 <b>'+(st.data.n!==undefined?st.data.n:49)+'</b> / 49'+
+              (st.data.left!==undefined?('　左堆 '+st.data.left+' · 右堆 '+st.data.right):'')+
+              (st.data.rr!==undefined?('　挂一后右堆 '+st.data.rr):'')+
+              (st.data.lrem!==undefined?('　揲四余 左'+st.data.lrem+' / 右'+st.data.rrem):'')+
+              (st.data.gua!==undefined?('　归奇去 '+st.data.gua):'')+
+              (st.data.six!==undefined?('　得策 '+st.data.six+' → 四象 v='+st.data.v+'（'+SX[st.data.v]+'）'):'')+
+              '</div>';
+    } else if(st.phase===2){
+      var d=st.data;
+      var changed={}; d.changed.forEach(function(i){changed[i]=1;});
+      visual='<div class="guas">'+guaHTML(d.from,{title:"原卦"})+
+             '<div class="arrow">→</div>'+guaHTML(d.to,{title:d.op+"卦",dong:d.changed,hl:d.changed})+'</div>';
+      numbers='<div class="nums">算子 <b>'+d.op+'</b>：'+d.from+' → '+d.to+'<br>'+
+              '变化爻：'+d.changed.map(function(i){return POS[i];}).join("、")+
+              '（橙色高亮）</div>';
+    } else if(st.phase===3){
+      var d=st.data;
+      var hl=d.changed;
+      if(st.kind==="yaowei_sum"){
+        visual=guaHTML(r.ben,{title:"本卦",dong:r.dong});
+        numbers='<div class="nums">当位 <b>'+r.dw+'</b>/6 · 有应 <b>'+r.ying+'</b>/3 · 中正 '+(r.zz?"具":"未具")+'</div>';
+        extra=ciPanelHTML(r)+tiyongPanelHTML(r);
+      } else {
+        visual=guaHTML(r.ben,{title:"本卦",dong:r.dong,hl:hl});
+        numbers='<div class="nums">规则：<b>'+d.rule+'</b><br>'+
+                (st.kind==="dangwei"?"第"+(d.i+1)+"爻 "+(d.dwOK?"当位 ✓":"不当位 ✗"):"")+
+                (st.kind==="ying"?"应 "+POS[d.changed[0]]+"-"+POS[d.changed[1]]+" "+(d.ok?"有应 ✓":"无应 ✗"):"")+
+                (st.kind==="zhongzheng"?"中正 "+(d.zz?"具 ✓":"未具 ✗"):"")+
+                '</div>';
+      }
+    } else if(st.phase===4){
+      if(st.kind==="score"){
+        visual='<div class="verdict">评分 = 当位'+(r.dw>=4?"✓":"✗")+' + 有应'+(r.ying>=2?"✓":"✗")+' + 中正'+(r.zz?"✓":"✗")+' = <b style="font-size:20px;">'+r.score+'</b> 分</div>';
+        numbers='<div class="nums">当位 '+r.dw+'/6（≥4 得 1 分）<br>有应 '+r.ying+'/3（≥2 得 1 分）<br>中正 '+(r.zz?"1 分":"0 分")+'</div>';
+      } else {
+        visual='<div class="verdict">'+verdictForQuestion(QUESTION, r)+'</div>';
+        numbers='<div class="nums">基础断语：<b>'+r.verdict+'</b><br>本卦 '+guaFullName(r.ben)+' → 之卦 '+guaFullName(r.zhi)+
+                '<br>动爻：'+(r.dong.length?r.dong.map(function(i){return i+1;}).join("、"):"无")+
+                '<br>错 '+guaFullName(r.cuo)+' · 综 '+guaFullName(r.zong)+' · 互 '+guaFullName(r.hu)+'</div>';
+        extra=ciPanelHTML(r)+tiyongPanelHTML(r);
+      }
+    }
+    document.getElementById("visual").innerHTML=visual;
+    document.getElementById("numbers").innerHTML=numbers;
+    document.getElementById("extraPanel").innerHTML=extra;
+    document.getElementById("footerNote").innerHTML=
+      "算法与 <code>demo.py</code> 同口径（LCG 1103515245/12345、16 位；大衍简化为分二 left=clamp((r+1)mod64,1,n−1)）。" +
+      "阳=—、阴=--、动爻橙色高亮。复现：<code>python demo.py 易占 --seed "+r.seed+"</code>";
+  }
+
+  var RESULT=null, STEPS=[], QUESTION="占问", curStep=0, autoTimer=null;
+  function go(){
+    var seed=(document.getElementById("seed").value|0);
+    QUESTION=(document.getElementById("question").value||"").trim()||"占问";
+    RESULT=computeFull(seed);
+    STEPS=buildSteps(RESULT, QUESTION);
+    curStep=0;
+    stopAuto();
+    render();
+    addHistory(seed, QUESTION, RESULT);
+  }
+  function next(){ if(curStep<STEPS.length-1){curStep++;render();} else stopAuto(); }
+  function prev(){ if(curStep>0){curStep--;render();} }
+  function reset(){ curStep=0; render(); }
+  function toggleAuto(){
+    if(autoTimer){ stopAuto(); return; }
+    autoTimer=setInterval(function(){ if(curStep<STEPS.length-1){curStep++;render();} else stopAuto(); },
+      parseInt(document.getElementById("speed").value,10));
+    document.getElementById("autoBtn").textContent="⏸ 暂停";
+  }
+  function stopAuto(){ if(autoTimer){clearInterval(autoTimer);autoTimer=null;} document.getElementById("autoBtn").textContent="▶ 自动播放"; }
+  function quick(s){ document.getElementById("seed").value=s; go(); }
+  function quickQuestion(q, s){ document.getElementById("question").value=q; document.getElementById("seed").value=s; go(); }
+
+  var HISTORY=[];
+  function addHistory(seed, question, r){
+    var item={seed:seed, question:question, ben:r.ben, zhi:r.zhi, dong:r.dong.slice(),
+              dw:r.dw, ying:r.ying, zz:r.zz, score:r.score, verdict:r.verdict,
+              time:new Date().toLocaleTimeString("zh-CN",{hour12:false})};
+    for(var i=0;i<HISTORY.length;i++){ if(HISTORY[i].seed===seed && HISTORY[i].question===question){ HISTORY.splice(i,1); break; } }
+    HISTORY.unshift(item);
+    if(HISTORY.length>30) HISTORY.pop();
+    renderHistory();
+  }
+  function renderHistory(){
+    var el=document.getElementById("historyList");
+    if(!el) return;
+    if(HISTORY.length===0){ el.innerHTML='<div class="history-empty">暂无记录。在「易占」页签起卦后会自动记录。</div>'; return; }
+    var html="";
+    HISTORY.forEach(function(it,idx){
+      html+='<div class="history-item" onclick="viewHistory('+idx+')">'+
+        '<span class="h-time">'+it.time+'</span>'+
+        '<span class="h-q">'+it.question+'（seed '+it.seed+'）</span>'+
+        '<span class="h-gua">'+guaFullName(it.ben)+' → '+guaFullName(it.zhi)+' · '+it.verdict+'</span>'+
+        '<button class="h-del" onclick="event.stopPropagation();delHistory('+idx+')">删除</button></div>';
+    });
+    el.innerHTML=html;
+  }
+  function viewHistory(idx){
+    var it=HISTORY[idx];
+    document.getElementById("seed").value=it.seed;
+    document.getElementById("question").value=it.question;
+    showTab("yizhan");
+    go();
+  }
+  function delHistory(idx){ HISTORY.splice(idx,1); renderHistory(); }
+
+  function selfcheck(){
+    var ok=0, total=0, lines=[];
+    Object.keys(GOLDEN).forEach(function(seedStr){
+      var seed=parseInt(seedStr,10), g=GOLDEN[seed], c=computeFull(seed);
+      total++;
+      var pass = c.v6.join(",")===g.v6.join(",") && c.ben===g.ben && c.dong.join(",")===g.dong.join(",") &&
+                 c.zhi===g.zhi && c.cuo===g.cuo && c.zong===g.zong && c.hu===g.hu &&
+                 c.dw===g.dw && c.ying===g.ying && (c.zz===true)===(g.zz===true) &&
+                 c.score===g.score && c.verdict===g.verdict;
+      var steps=buildSteps(c, "本月财运");
+      if(steps.length!==102) pass=false;
+      if(!/问：本月财运/.test(steps[0].desc)) pass=false;
+      if(!/针对本月财运/.test(steps[85].desc)) pass=false;
+      if(!/针对本月财运/.test(steps[89].desc)) pass=false;
+      if(!/问本月财运/.test(steps[101].desc)) pass=false;
+      if(pass) ok++;
+      lines.push(seed+": "+(pass?"✓":"✗")+"（v6="+c.v6.join(",")+" ben="+c.ben+" 之卦="+c.zhi+" 断语="+c.verdict+" 步数="+steps.length+"）");
+    });
+    var el=document.getElementById("selfcheck");
+    if(document.getElementById("selfcheck")){
+      el.className="selfcheck "+(ok===total?"ok":"bad");
+      el.innerHTML="自检（JS 复算 vs Python 黄金 + 问题贯穿，5 种子）：<b>"+ok+"/"+total+"</b> 通过<br>"+lines.join("　");
+    }
+    if(typeof console!=="undefined") console.log("[YY4 selfcheck] "+ok+"/"+total);
+    return ok===total;
+  }
+
+  function meihuaCast(mode, n1, n2, question){
+    var upper, lower, dongPos;
+    if(mode==="number"){
+      upper = n1%8; if(upper===0) upper=8;
+      lower = n2%8; if(lower===0) lower=8;
+      dongPos = (n1+n2)%6; if(dongPos===0) dongPos=6; dongPos=dongPos-1;
+    } else {
+      var now=new Date();
+      var y=now.getFullYear(), m=now.getMonth()+1, d=now.getDate();
+      upper=(y+m+d)%8; if(upper===0)upper=8;
+      lower=(m+d)%8; if(lower===0)lower=8;
+      dongPos=((y+m+d)%6); if(dongPos===0)dongPos=6; dongPos=dongPos-1;
+    }
+    var XIANTIAN=[7,6,5,4,3,2,1,0];
+    var upCode=XIANTIAN[upper-1], lowCode=XIANTIAN[lower-1];
+    var ben=(upCode<<3)|lowCode;
+    var mask=1<<(5-dongPos);
+    var zhi=ben^mask;
+    var b=bits6(ben);
+    var dong=[dongPos];
+    var r={seed:ben, v6:b.map(function(x){return x?3:2;}), ben:ben, mask:mask, zhi:zhi,
+            cuo:63-ben, zong:zongC(ben), hu:huC(ben), b:b,
+            dw:dangwei(b), ying:ying(b), zz:zhongzheng(b), dong:dong};
+    r.score=(r.dw>=4?1:0)+(r.ying>=2?1:0)+(r.zz?1:0);
+    r.verdict = r.dong.length===0 ? "静卦贞定，守成为本" : ["凶","中平","吉","大吉"][r.score];
+    return r;
+  }
+  function goMeihua(){
+    var mode=document.getElementById("mhMode").value;
+    var n1=parseInt(document.getElementById("mhNum1").value,10)||0;
+    var n2=parseInt(document.getElementById("mhNum2").value,10)||0;
+    var question=(document.getElementById("mhQuestion").value||"").trim()||"占问";
+    var r=meihuaCast(mode,n1,n2,question);
+    document.getElementById("mhBanner").innerHTML="问：<b>"+question+"</b> —— 梅花易数（"+(mode==="number"?"数字起卦":"时间起卦")+"）";
+    var upN = n1%8===0?8:n1%8, lowN = n2%8===0?8:n2%8, dongN = (n1+n2)%6===0?6:(n1+n2)%6;
+    var castTxt = (mode==="number")
+      ? "数字起卦：上卦数 "+n1+" ￷8 → "+upN+"（先天八卦数），下卦数 "+n2+" ￷8 → "+lowN+"，动爻 ( "+n1+"+"+n2+" ) ÷6 → 第"+dongN+"爻。"
+      : "时间起卦：年+月+日 取上卦，月+日 取下卦，(年+月+日)÷6 取动爻。";
+    document.getElementById("mhCast").innerHTML=castTxt;
+    var t=tiyong(r);
+    var html='<div class="meihua-tw">'+
+      '<div class="box ti"><h4>体卦（我/主体）</h4>'+guaHTML(t.tiCode,{title:t.tiName})+
+        '<div class="ci-text">'+guaCi(t.tiCode)+'</div><div class="ci-kw">关键词：<span>'+guaKw(t.tiCode)+'</span></div></div>'+
+      '<div class="box yong"><h4>用卦（事/客体）</h4>'+guaHTML(t.yongCode,{title:t.yongName})+
+        '<div class="ci-text">'+guaCi(t.yongCode)+'</div><div class="ci-kw">关键词：<span>'+guaKw(t.yongCode)+'</span></div></div></div>';
+    html+='<div class="guas" style="margin-top:10px;">'+guaHTML(r.ben,{title:"本卦",dong:r.dong})+
+          '<div class="arrow">→</div>'+guaHTML(r.zhi,{title:"之卦",dong:r.dong})+'</div>';
+    html+='<div class="ci-panel" style="margin-top:10px;"><h4>本卦 '+guaFullName(r.ben)+' 卦辞</h4>'+
+          '<div class="ci-text">'+guaCi(r.ben)+'</div><div class="ci-kw">关键词：<span>'+guaKw(r.ben)+'</span></div>'+
+          '<div class="yao-ci"><b>动爻爻辞：</b>'+yaoCi(r.ben,r.dong[0],r.b[r.dong[0]]===1)+'</div></div>';
+    html+='<div class="explain-panel"><h4>体用解释</h4>'+
+          '<div class="rule">'+t.note+'</div>'+
+          '<div class="rule">吉凶权重：用卦最紧 &gt; 互卦次之 &gt; 变卦再次之。体用生克比和定吉凶倾向。</div></div>';
+    html+='<div class="verdict">'+verdictForQuestion(question, r)+'</div>';
+    html+='<div class="nums">当位 '+r.dw+'/6 · 有应 '+r.ying+'/3 · 中正 '+(r.zz?"具":"未具")+' · 评分 '+r.score+' · 断语：'+r.verdict+'</div>';
+    document.getElementById("mhResult").innerHTML=html;
+    addHistory(r.seed, question, r);
+  }
+  function mhExamples(mode){
+    if(mode==="number"){ document.getElementById("mhMode").value="number"; document.getElementById("mhNum1").value=8; document.getElementById("mhNum2").value=3; }
+    else { document.getElementById("mhMode").value="time"; }
+    goMeihua();
+  }
+  function mhSelfcheck(){
+    var r=meihuaCast("number",8,3,"测试");
+    var expBen=(0<<3)|5;
+    var ok = r.ben===expBen && r.dong.length===1 && r.dong[0]===4 && r.zhi===(expBen ^ (1<<1));
+    var el=document.getElementById("mhSelfcheck");
+    if(el){
+      el.className="selfcheck "+(ok?"ok":"bad");
+      el.innerHTML="梅花自检（数字起卦 8/3 → 本卦"+guaFullName(r.ben)+"，动爻第"+(r.dong[0]+1)+"爻，之卦"+guaFullName(r.zhi)+"）：<b>"+(ok?"✓ 通过":"✗ 失败")+"</b>";
+    }
+    if(typeof console!=="undefined") console.log("[YY4 mh selfcheck] "+(ok?"OK":"FAIL"));
+    return ok;
+  }
+
+  function showTab(name){
+    var tabs=document.querySelectorAll(".tab");
+    var contents=document.querySelectorAll(".tab-content");
+    for(var i=0;i<tabs.length;i++){
+      tabs[i].classList.toggle("active", tabs[i].getAttribute("onclick").indexOf(name)>=0);
+      contents[i].classList.toggle("active", contents[i].id==="tab-"+name);
+    }
+    if(name==="history") renderHistory();
+    if(name==="calc" && !calcSelfcheckDone){ calcSelfcheckDone=true; runCalcSelfcheck(); }
+    if(name==="meihua" && !mhSelfcheckDone){ mhSelfcheckDone=true; mhSelfcheck(); }
+  }
+
+  function m64(v){ return ((v%64)+64)%64; }
+  function runYil(src){
+    var rawLines=src.split("\n");
+    var lines=[];
+    for(var i=0;i<rawLines.length;i++){
+      var trimmed=rawLines[i].replace(/\s*;.*/,"").trim();
+      if(trimmed.length>0){
+        lines.push({text:trimmed, indent:rawLines[i].match(/^\s*/)[0].length});
+      }
+    }
+    var vars={}, steps=0, trace=[], result=null;
+    function evalExpr(s){
+      s=s.trim();
+      while(s.indexOf("(")>=0){
+        s=s.replace(/\(([^()]*)\)/g, function(m,inner){ return String(evalExpr(inner)); });
+      }
+      var tokens=s.match(/\d+|[A-Za-z_\u4e00-\u9fff]+|加|减/g)||[];
+      var val=0, op="加", first=true;
+      for(var t=0;t<tokens.length;t++){
+        var tk=tokens[t];
+        if(tk==="加"||tk==="减"){ op=tk; continue; }
+        var v=/^\d+$/.test(tk)?parseInt(tk,10):(vars[tk]!==undefined?vars[tk]:0);
+        val=first?v:(op==="加"?val+v:val-v);
+        first=false;
+      }
+      return m64(val);
+    }
+    function execLine(text){
+      steps++;
+      var m;
+      if((m=text.match(/^设 (.+?) 为 (.+)$/))){
+        vars[m[1]]=evalExpr(m[2]); trace.push("设 "+m[1]+" = "+vars[m[1]]); return;
+      }
+      if((m=text.match(/^(.+?) 改为 (.+)$/))){
+        vars[m[1]]=evalExpr(m[2]); trace.push(m[1]+" ← "+vars[m[1]]); return;
+      }
+      if((m=text.match(/^书 (.+)$/))){
+        result=evalExpr(m[1]); trace.push("书 "+m[1]+" = "+result); return;
+      }
+    }
+    var i=0;
+    while(i<lines.length){
+      var line=lines[i];
+      var m4;
+      if((m4=line.text.match(/^历 (.+?) 自 (.+?) 至 (.+?)(?: 步 (.+?))?$/))){
+        var vname=m4[1], from=evalExpr(m4[2]), to=evalExpr(m4[3]), step=m4[4]?evalExpr(m4[4]):1;
+        if(step===0) step=1;
+        var body=[], j=i+1;
+        while(j<lines.length && lines[j].indent>line.indent){ body.push(lines[j].text); j++; }
+        for(var v=from; (step>0?v<=to:v>=to); v+=step){
+          vars[vname]=m64(v);
+          for(var b=0;b<body.length;b++) execLine(body[b]);
+        }
+        i=j; continue;
+      }
+      execLine(line.text);
+      i++;
+    }
+    return {result:result, steps:steps, trace:trace};
+  }
+
+  function genFactorial(n){
+    n=Math.max(1,Math.min(6,n|0));
+    var lines=["设 f 为 1"];
+    for(var k=2;k<=n;k++){
+      var terms=[]; for(var t=0;t<k;t++) terms.push("f");
+      lines.push("f 改为 "+terms.join(" 加 "));
+    }
+    lines.push("书 f");
+    return {src:lines.join("\n"), note:n<=4?"精确（≤63）":"超卦码域 64，mod 64 回绕", label:n+"!"};
+  }
+  function genFib(n){
+    n=Math.max(1,Math.min(12,n|0));
+    var lines=["设 a 为 1","设 b 为 1","设 t 为 0"];
+    var iters=Math.max(0,n-2);
+    for(var i=0;i<iters;i++) lines.push("t 改为 a 加 b","a 改为 b","b 改为 t");
+    lines.push("书 b");
+    return {src:lines.join("\n"), note:n<=10?"精确（≤63）":"超卦码域 64，mod 64 回绕", label:"fib("+n+")"};
+  }
+  function genSquareSum(n){
+    n=Math.max(1,Math.min(7,n|0));
+    var lines=["设 s 为 0"];
+    for(var i=1;i<=n;i++) lines.push("s 改为 s 加 "+(i*i));
+    lines.push("书 s");
+    return {src:lines.join("\n"), note:n<=5?"精确（≤63）":"超卦码域 64，mod 64 回绕", label:"1²+…+"+n+"²"};
+  }
+  function genAddition(n){
+    n=Math.max(1,Math.min(63,n|0));
+    var lines=["设 和 为 0","历 i 自 1 至 "+n+" 步 1","    和 改为 和 加 i","书 和"];
+    return {src:lines.join("\n"), note:n<=63?"精确（≤63）":"超卦码域 64，mod 64 回绕", label:"1+2+…+"+n};
+  }
+  var CALC_GEN={factorial:genFactorial, fib:genFib, squareSum:genSquareSum, addition:genAddition};
+  var CALC_NAME={factorial:"阶乘", fib:"斐波那契", squareSum:"平方和", addition:"简单加法"};
+
+  function runCalc(){
+    var task=document.getElementById("calcTask").value;
+    var n=parseInt(document.getElementById("calcN").value,10)||1;
+    var gen=CALC_GEN[task](n);
+    var res=runYil(gen.src);
+    var html='<div class="calc-src">'+gen.src.replace(/</g,"&lt;")+'</div>';
+    html+='<div class="calc-result">'+CALC_NAME[task]+' '+gen.label+' = <b>'+res.result+'</b></div>';
+    html+='<div class="calc-note">易步数：'+res.steps+'　|　'+gen.note+'　|　这是计算应用（易语程序），不是易占。</div>';
+    html+='<div class="calc-trace"><b>执行轨迹：</b><br>'+res.trace.join("<br>")+'</div>';
+    document.getElementById("calcOut").innerHTML=html;
+  }
+  function calcExample(task,n){
+    document.getElementById("calcTask").value=task;
+    document.getElementById("calcN").value=n;
+    runCalc();
+  }
+
+  var calcSelfcheckDone=false, mhSelfcheckDone=false;
+  function runCalcSelfcheck(){
+    var cases=[
+      {task:"factorial", n:4, label:"阶乘 4!", exp:24},
+      {task:"fib", n:10, label:"斐波那契 fib(10)", exp:55},
+      {task:"squareSum", n:5, label:"平方和 1..5²", exp:55},
+      {task:"addition", n:10, label:"加法 1..10", exp:55},
+    ];
+    var ok=0, total=cases.length, lines=[];
+    cases.forEach(function(c){
+      var gen=CALC_GEN[c.task](c.n);
+      var res=runYil(gen.src);
+      var pass=res.result===c.exp;
+      if(pass) ok++;
+      lines.push(c.label+": "+(pass?"✓":"✗")+"（got="+res.result+" exp="+c.exp+" 步="+res.steps+"）");
+    });
+    var el=document.getElementById("calcSelfcheck");
+    if(el){
+      el.className="selfcheck "+(ok===total?"ok":"bad");
+      el.innerHTML="计算自检（JS 复算 vs 黄金，4 项）：<b>"+ok+"/"+total+"</b> 通过<br>"+lines.join("　");
+    }
+    if(typeof console!=="undefined") console.log("[calc selfcheck] "+ok+"/"+total);
+    return ok===total;
+  }
+
+  if(typeof document!=="undefined"){
+    document.getElementById("seed").addEventListener("keydown",function(e){ if(e.key==="Enter") go(); });
+    document.getElementById("question").addEventListener("keydown",function(e){ if(e.key==="Enter") go(); });
+    document.getElementById("speed").addEventListener("input",function(){ if(autoTimer){stopAuto();toggleAuto();} });
+    document.getElementById("mhNum1").addEventListener("keydown",function(e){ if(e.key==="Enter") goMeihua(); });
+    document.getElementById("mhNum2").addEventListener("keydown",function(e){ if(e.key==="Enter") goMeihua(); });
+    document.getElementById("mhQuestion").addEventListener("keydown",function(e){ if(e.key==="Enter") goMeihua(); });
+    go();
+    selfcheck();
+    renderHistory();
+  }
+  if(typeof window!=="undefined"){ window.__YY4={compute:computeFull,buildSteps:buildSteps,verdictForQuestion:verdictForQuestion,GOLDEN:GOLDEN,runYil:runYil,meihuaCast:meihuaCast,tiyong:tiyong}; }
+
+  // ===== PWA：注册 Service Worker（离线可用） =====
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js').then(function(reg){
+        console.log('[YY4 PWA] SW registered, scope:', reg.scope);
+      }).catch(function(err){
+        console.log('[YY4 PWA] SW registration failed:', err);
+      });
+    });
+  }
+</script>
+</body>
+</html>
