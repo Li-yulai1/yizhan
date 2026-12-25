@@ -122,6 +122,17 @@
   .explain-panel .rule.ok{color:var(--ok);} .explain-panel .rule.bad{color:var(--bad);}
   .explain-panel .tw{color:var(--tian);font-weight:bold;} .explain-panel .di{color:var(--di);font-weight:bold;}
 
+  /* ===== 卦象解释面板（YY7：白话解读） ===== */
+  .jx-panel{border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:10px 0;background:#f3f7f2;}
+  .jx-panel h4{margin:0 0 8px;font-size:15px;color:var(--di);}
+  .jx-panel .jx-sec{margin:8px 0;padding-top:8px;border-top:1px dashed var(--border);font-size:13.5px;line-height:1.8;}
+  .jx-panel .jx-sec:first-of-type{border-top:none;padding-top:0;}
+  .jx-panel .jx-sec b{color:var(--accent);}
+  .jx-panel .jx-ci{color:var(--ink);margin-top:4px;}
+  .jx-panel .jx-bh{color:var(--di);margin-top:4px;}
+  .jx-panel .jx-rule{margin:4px 0;}
+  .jx-panel .jx-note{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.6;}
+
   /* ===== 历史记录 ===== */
   .history-wrap{max-width:1040px;margin:0 auto 30px;padding:0 12px;}
   .history-list{display:flex;flex-direction:column;gap:8px;}
@@ -375,6 +386,17 @@
     <p>易占流程按<b>卦象</b>断吉凶，<b>不会算数</b>。要算数，请切到上面的「<b>计算</b>」页签。</p>
   </div>
   <div class="explain-block">
+    <h3>卦象解释（白话版）是什么</h3>
+    <p>起卦完成后，在结果末尾会给出「<b>卦象解释</b>」面板，用大白话讲清楚四件事：</p>
+    <ul>
+      <li><b>本卦解释</b>：卦辞原文 + 白话——这个卦在讲什么、在你问的事上是什么意思；</li>
+      <li><b>动爻解释</b>：动爻爻辞原文 + 白话——这一爻在提醒你什么（按爻位生成的模板提示）；</li>
+      <li><b>之卦解释</b>：变卦卦辞原文 + 白话——事情最终走向哪里；</li>
+      <li><b>断语通俗版</b>：把「当位 x/6、有应 x/3、中正、吉凶」这些专业判定翻译成大白话。</li>
+    </ul>
+    <p class="note">说明：卦辞白话为简化卦义提炼（非逐字翻译，可扩展为完整白话）；动爻白话为按爻位生成的模板提示；断语通俗版与机器评分同口径。</p>
+  </div>
+  <div class="explain-block">
     <h3>这台机器怎么用易经算一件事</h3>
     <p>1. 选起卦方式（时间/报数=梅花易数·确定性；seed=大衍·随机），输入<b>问题</b>，点「起卦」。</p>
     <p>2. 机器用<b>大衍筮法</b>从 seed 推出六爻（初爻在下，逐爻取阴阳与老动）。</p>
@@ -490,6 +512,99 @@
   function yaoCi(code, pos, yang){
     var head = (yang?"九":"六")+POS[pos];
     return head+"（"+(yang?"阳":"阴")+"爻）— 爻辞占位：动爻之辞见《周易》本卦第"+(pos+1)+"爻，经文可扩展。";
+  }
+
+  // ===== 卦象解释（YY7：白话解读） =====
+  // 64 卦卦辞白话（简化卦义提炼，非逐字翻译；可按卦名扩展为完整白话）
+  var GUA_Baihua = {
+    1:"刚健有力，主动开创，适合带头做事。",2:"柔顺包容，适合配合、承载、默默积累。",
+    3:"事情开头难，像草木初生，先打好基础别急。",4:"还不懂、有点糊涂，虚心请教就能开窍。",
+    5:"条件未到要等待，养精蓄锐别硬闯。",6:"有争执纠纷，能和解就和解，拖下去不妙。",
+    7:"需要组织力量、靠团队，按规矩来才稳。",8:"结伴互助，找人帮忙，宜亲近合作。",
+    9:"小有积蓄，力气不够，先忍一忍。",10:"小心谨慎行事，像踩虎尾，别硬来。",
+    11:"上下通畅，形势大好，顺势而为。",12:"闭塞不通，环境不利，收敛忍耐。",
+    13:"与人同心，合伙做事，广结善缘。",14:"收获很大，但别骄傲，谦逊守成。",
+    15:"谦虚低调，反而有始有终。",16:"安乐顺动，但要防得意忘形。",
+    17:"跟着变，跟着好的走，别固执。",18:"旧问题堆积，该清理整顿了。",
+    19:"局面在扩大，但留意后期有隐患。",20:"观察形势，先看清楚再行动。",
+    21:"障碍像卡喉咙，咬掉它才能通。",22:"外表修饰，适度包装，别过度。",
+    23:"走下坡、阴盛阳衰，宜守不宜动。",24:"低谷回暖，一阳来复，趁机恢复。",
+    25:"守正别妄想妄动，合规矩才顺。",26:"大量蓄积，攒实力、养贤德。",
+    27:"养身养口，谨慎节制，求自给。",28:"过头了、压力大，要懂得减压。",
+    29:"重重险陷，凭诚信渡险，别慌。",30:"光明亮丽，明理守正，蓄养为本。",
+    31:"感应相通，两情相悦，宜真诚。",32:"恒久守恒，坚持做对的事。",
+    33:"该退就退，避开锋芒，保全自己。",34:"刚强正盛，势头好，守正别莽。",
+    35:"往上走、晋升顺明，把握机会。",36:"光明受伤、处境艰难，艰守正。",
+    37:"家里事为主，齐家为先。",38:"小有分歧，小事可办，大事难合。",
+    39:"路难走，宜求助有德之人，守正。",40:"困难解开，赦过从宽，及早行动。",
+    41:"减损一点，付出小代价换大吉利。",42:"增益受益，宜放手行动。",
+    43:"果断去除，正面解决，别拖延。",44:"意外相遇，防诱惑，守正别乱。",
+    45:"聚集汇合，依托团队，宜见贵人。",46:"上升进长，顺势向上，步步为营。",
+    47:"受困之时，守住正道，别空谈。",48:"源泉常在、养人不竭，往来不变。",
+    49:"变革改旧，选对时机再动。",50:"鼎新立制，大吉，稳固根基。",
+    51:"震动惊惧，临危不乱，静后笑言。",52:"适可而止，止住妄动，则无咎。",
+    53:"循序渐进，一步一步来，别跳级。",54:"名分不正，冲动行事凶，别强求。",
+    55:"丰盛丰盈，宜守中道，别过头。",56:"外出羁旅，小事可行，处处谨慎。",
+    57:"谦逊入世，随和低调，小事可行。",58:"喜悦亨通，和悦相处，守正则吉。",
+    59:"涣散化解，乘风济险，利渡难关。",60:"节制有度，别苦了自己。",
+    61:"诚信为本，以诚感人，利渡大川。",62:"小有过越，小事可办，别干大事。",
+    63:"事情已成，防松懈，初吉终乱。",64:"事情未成，坚持到底，谨慎收尾。"
+  };
+  function guaBaihua(code){ return GUA_Baihua[code+1] || "这个卦象平稳，按部就班即可。"; }
+  // 本卦白话 + 就问的事而言的提示（按断语倾向给大白话）
+  function benMeaning(r){
+    var kw=guaKw(r.ben);
+    if(r.verdict==="大吉"||r.verdict==="吉") return "眼下这个状态对你有利，可以放心往前推进（关键词："+kw+"）。";
+    if(r.verdict==="凶") return "眼下这个状态有阻力，宜稳不宜急，先把基础打好（关键词："+kw+"）。";
+    return "眼下这个状态平稳，按部就班即可（关键词："+kw+"）。";
+  }
+  // 动爻白话（按爻位生成的模板提示，注明为模板）
+  function dongYaoBaihua(r){
+    var tips=[
+      "初爻动：事情刚起步，提醒你打牢根基、别好高骛远。",
+      "二爻动：内在位置有变，提醒你稳住自己、别被情绪带偏。",
+      "三爻动：下卦将成，提醒你多听劝、别硬顶。",
+      "四爻动：接近高位，提醒你谨慎行事、别越权冒进。",
+      "五爻动：关键位置发动，提醒你把握要害、以正服人。",
+      "上爻动：事情收尾，提醒你见好就收、别贪最后一步。"
+    ];
+    return r.dong.map(function(i){return tips[i];}).join(" ");
+  }
+  // 断语通俗版：把专业判定翻译成大白话
+  function verdictPlain(r){
+    var dwT = r.dw>=4 ? "当位 "+r.dw+"/6：大部分爻位得当，事情基础比较稳。" : "当位 "+r.dw+"/6：爻位当得不多，事情基础一般，得多留心。";
+    var yingT = r.ying>=2 ? "有应 "+r.ying+"/3：上下呼应、有助力，别人愿意帮你。" : "有应 "+r.ying+"/3：呼应不够、助力有限，主要靠自己。";
+    var zzT = r.zz ? "中正具：中间和尊位都正，做事立得住。" : "中正未具：中间或尊位不正，做事要更端正。";
+    var adv = {
+      "大吉":"断语「大吉」：大吉大利，向好可期，宜把握时机、主动进取。",
+      "吉":"断语「吉」：有起色，宜稳步推进。",
+      "中平":"断语「中平」：平常，宜守不宜急。",
+      "凶":"断语「凶」：有阻，宜谨慎守成、不宜冒进。",
+      "静卦贞定，守成为本":"断语「静卦」：宜守成为本，静待时机。"
+    }[r.verdict] || "断语：宜审时度势。";
+    return '<div class="jx-rule">'+dwT+'</div><div class="jx-rule">'+yingT+'</div><div class="jx-rule">'+zzT+'</div><div class="jx-rule">'+adv+'</div>';
+  }
+  // 卦象解释面板：白话解读（本卦/动爻/之卦/断语通俗版）
+  function jixiangPanelHTML(r){
+    var benName=guaFullName(r.ben), zhiName=guaFullName(r.zhi);
+    var html='<div class="jx-panel"><h4>卦象解释（白话版）</h4>';
+    html+='<div class="jx-sec"><b>本卦解释 · '+benName+'</b>'+
+      '<div class="jx-ci">卦辞原文：'+guaCi(r.ben)+'</div>'+
+      '<div class="jx-bh">白话：这个卦在讲——'+guaBaihua(r.ben)+'。就你问的事来说，'+benMeaning(r)+'</div></div>';
+    if(r.dong.length){
+      html+='<div class="jx-sec"><b>动爻解释</b>'+
+        '<div class="jx-ci">爻辞原文：'+r.dong.map(function(i){return yaoCi(r.ben,i,r.b[i]===1);}).join("　")+'</div>'+
+        '<div class="jx-bh">白话：'+dongYaoBaihua(r)+'</div></div>';
+    } else {
+      html+='<div class="jx-sec"><b>动爻解释</b><div class="jx-bh">白话：静卦无动爻，卦象稳定，没有特别提醒的爻。</div></div>';
+    }
+    html+='<div class="jx-sec"><b>之卦解释 · '+zhiName+'</b>'+
+      '<div class="jx-ci">卦辞原文：'+guaCi(r.zhi)+'</div>'+
+      '<div class="jx-bh">白话：事情走向——'+guaBaihua(r.zhi)+'。</div></div>';
+    html+='<div class="jx-sec"><b>断语通俗版</b>'+verdictPlain(r)+'</div>';
+    html+='<div class="jx-note">说明：卦辞白话为简化卦义提炼（非逐字翻译，可扩展）；动爻白话为按爻位生成的模板提示；断语通俗版把「当位/有应/中正/吉凶」翻译成大白话。</div>';
+    html+='</div>';
+    return html;
   }
 
   function lcg(s){ return (Math.imul(s,1103515245)+12345)&0xFFFF; }
@@ -922,19 +1037,7 @@
       if(st.kind==="yaowei_sum"){
         visual=guaHTML(r.ben,{title:"本卦",dong:r.dong});
         numbers='<div class="nums">当位 <b>'+r.dw+'</b>/6 · 有应 <b>'+r.ying+'</b>/3 · 中正 '+(r.zz?"具":"未具")+'</div>';
-        extra=ciPanelHTML(r)+tiyongPanelHTML(r);
-      } else {
-        visual=guaHTML(r.ben,{title:"本卦",dong:r.dong,hl:hl});
-        numbers='<div class="nums">规则：<b>'+d.rule+'</b><br>'+
-                (st.kind==="dangwei"?"第"+(d.i+1)+"爻 "+(d.dwOK?"当位 ✓":"不当位 ✗"):"")+
-                (st.kind==="ying"?"应 "+POS[d.changed[0]]+"-"+POS[d.changed[1]]+" "+(d.ok?"有应 ✓":"无应 ✗"):"")+
-                (st.kind==="zhongzheng"?"中正 "+(d.zz?"具 ✓":"未具 ✗"):"")+
-                '</div>';
-      }
-    } else if(st.phase===4){
-      if(st.kind==="score"){
-        visual='<div class="verdict">评分 = 当位'+(r.dw>=4?"✓":"✗")+' + 有应'+(r.ying>=2?"✓":"✗")+' + 中正'+(r.zz?"✓":"✗")+' = <b style="font-size:20px;">'+r.score+'</b> 分</div>';
-        numbers='<div class="nums">当位 '+r.dw+'/6（≥4 得 1 分）<br>有应 '+r.ying+'/3（≥2 得 1 分）<br>中正 '+(r.zz?"1 分":"0 分")+'</div>';
+        extra=ciPanelHTML(r)+tiyongPanelHTML(r)+jixiangPanelHTML(r);
       } else {
         visual='<div class="verdict">'+verdictForQuestion(QUESTION, r)+'</div>';
         numbers='<div class="nums">基础断语：<b>'+r.verdict+'</b><br>本卦 '+guaFullName(r.ben)+' → 之卦 '+guaFullName(r.zhi)+
@@ -1131,6 +1234,26 @@
     return ok===total;
   }
 
+  function selfcheckJixiang(){
+    var ok=true, lines=[];
+    Object.keys(GOLDEN).forEach(function(seedStr){
+      var seed=parseInt(seedStr,10), g=GOLDEN[seed], r=computeFull(seed);
+      var h=jixiangPanelHTML(r);
+      var pass = h.indexOf(guaFullName(g.ben))>=0 && h.indexOf(guaFullName(g.zhi))>=0 &&
+                 h.indexOf("当位 "+g.dw+"/6")>=0 && h.indexOf("有应 "+g.ying+"/3")>=0 &&
+                 (g.verdict==="静卦贞定，守成为本" ? h.indexOf("静卦")>=0 : h.indexOf(g.verdict)>=0);
+      if(!pass) ok=false;
+      lines.push(seed+": "+(pass?"✓":"✗"));
+    });
+    var el=document.getElementById("selfcheck");
+    if(el){
+      el.className="selfcheck "+(ok?"ok":"bad");
+      el.innerHTML += "<br>卦象解释自检（5 黄金种子：面板数据与黄金一致）：<b>"+(ok?"全部通过":"有失败")+"</b><br>"+lines.join("　");
+    }
+    if(typeof console!=="undefined") console.log("[YY7 jixiang selfcheck] "+(ok?"OK":"FAIL"));
+    return ok;
+  }
+
   function meihuaCast(mode, n1, n2, question, timeInputs){
     var upper, lower, dongPos;
     if(mode==="number"){
@@ -1192,6 +1315,7 @@
           '<div class="rule">'+t.note+'</div>'+
           '<div class="rule">吉凶权重：用卦最紧 &gt; 互卦次之 &gt; 变卦再次之。体用生克比和定吉凶倾向。</div></div>';
     html+='<div class="verdict">'+verdictForQuestion(question, r)+'</div>';
+    html+=jixiangPanelHTML(r);
     html+='<div class="nums">当位 '+r.dw+'/6 · 有应 '+r.ying+'/3 · 中正 '+(r.zz?"具":"未具")+' · 评分 '+r.score+' · 断语：'+r.verdict+'</div>';
     document.getElementById("mhResult").innerHTML=html;
     addHistory(r.seed, question, r);
@@ -1381,6 +1505,7 @@
     selfcheck();
     selfcheckMeihua();
     selfcheckSeed();
+    selfcheckJixiang();
     renderHistory();
   }
   if(typeof window!=="undefined"){ window.__YY4={compute:computeFull,buildSteps:buildSteps,buildStepsMeihua:buildStepsMeihua,verdictForQuestion:verdictForQuestion,GOLDEN:GOLDEN,runYil:runYil,meihuaCast:meihuaCast,castByTime:castByTime,castByNumber:castByNumber,strHash:strHash,tiyong:tiyong}; }
